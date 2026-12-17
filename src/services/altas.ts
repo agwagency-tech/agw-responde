@@ -48,7 +48,9 @@ export async function invitarUsuario(empresaId: string, email: string): Promise<
       return { ok: false, error: "Ese email ya tiene usuario. Enlázalo a mano o usa otro email." };
     }
     if (error.status === 429) return { ok: false, error: "Límite de emails de Supabase alcanzado. Prueba en una hora." };
-    return { ok: false, error: "Supabase no pudo enviar la invitación." };
+    // Solo en el log del servidor: código y mensaje de Supabase (sin datos del usuario).
+    console.error("[altas] invitación fallida", error.status, error.code, error.message);
+    return { ok: false, error: "Supabase no pudo enviar la invitación. Revisa el SMTP (remitente y dominio verificado) en Supabase." };
   }
 
   const { error: errEnlace } = await supabase
