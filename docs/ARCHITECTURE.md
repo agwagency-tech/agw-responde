@@ -1,0 +1,118 @@
+# AGW Voice: arquitectura
+
+Recepcionista de voz con IA para pymes de Mallorca. Atiende las llamadas que hoy se pierden (fuera de horario o cuando nadie coge), las convierte en un lead o una cita y deja registro de cada una.
+
+Versión 0.2, del 17 de diciembre de 2026. Alcance: piloto con tres sectores (inmobiliarias, fisioterapeutas y talleres) y portal v0 antes de la primera firma.
+
+## Decisiones
+
+| Decisión | Motivo |
+| --- | --- |
+| TypeScript con Next.js (App Router) y despliegue en Vercel | Un solo lenguaje y un solo despliegue para la API, el portal y el panel de administración. |
+| Supabase (Postgres con RLS) | Multiempresa. El aislamiento entre clientes lo impone la base de datos, no la interfaz. |
+| ElevenLabs Agents para la voz, detrás de una interfaz `VoiceProvider` | Si falla en la validación o sube de precio, cambiar a Retell es escribir otro adaptador. |
+| Cal.com para disponibilidad y reservas | Ya resuelve horarios, duración, antelación y solapamientos, y conecta el Google Calendar del cliente sin que AGW tenga que verificar una app en Google. |
+| Sin n8n, sin Redis, sin Docker y sin base vectorial | No hacen falta con este volumen. Cada pieza sin uso es mantenimiento para un único operador. |
+| Los prompts y las FAQ se versionan en el repositorio | Cada cambio del agente queda revisado y se puede deshacer. |
+
+## Estructura
+
+★ = necesario antes de la primera firma. Lo que no lleva ★ se construye durante el piloto.
+
+```
+agw-voice/
+├─ src/
+│  ├─ app/
+│  │  ├─ api/
+│  │  │  ├─ voice/webhook/route.ts        ★ evento de fin de llamada → registro
+│  │  │  ├─ voice/tools/slots/route.ts    ★ herramienta get_slots
+│  │  │  └─ voice/tools/booking/route.ts  ★ herramienta create_booking
+│  │  ├─ login/                             autenticación (Supabase Auth)
+│  │  ├─ (portal)/                          portal del cliente: llamadas, citas, minutos, plan
+│  │  └─ admin/                             panel de AGW: clientes, consumo, errores, margen
+│  ├─ services/                           lógica de negocio; no conoce HTTP
+│  │  ├─ voice/provider.ts                ★ interfaz VoiceProvider y tipos comunes
+│  │  ├─ voice/elevenlabs.ts              ★ adaptador: firma, parseo, normalización
+│  │  ├─ calcom.ts                        ★ getSlots, createBooking (+ reschedule/cancel después)
+│  │  ├─ calls.ts                         ★ registrar llamada, calcular fuera_de_horario, crear lead
+│  │  └─ notify.ts                        ★ aviso al cliente por email con cada lead o cita
+│  ├─ lib/
+│  │  ├─ supabase/                        ★ cliente de servidor (service role) y cliente de usuario
+│  │  ├─ validation/                      ★ esquemas zod de cada payload de entrada
+│  │  ├─ errors.ts                        ★ errores tipados y respuestas seguras al agente
+│  │  └─ auth/                              sesión, roles y empresa del usuario
+│  └─ config/env.ts                       ★ variables de entorno validadas al arrancar
+├─ prompts/
+│  ├─ fisio/                            ★ misma estructura que inmobiliaria
+│  ├─ taller/                           ★ misma estructura que inmobiliaria
+│  └─ inmobiliaria/
+│     ├─ system.md                        ★ comportamiento, límites y derivación
+│     ├─ faq.template.md                  ★ plantilla que rellena cada cliente
+│     └─ CHANGELOG.md                     ★ qué cambió en cada versión del prompt
+├─ supabase/
+│  ├─ migrations/                         ★ esquema y políticas RLS
+│  └─ seed.sql                            ★ empresa de demostración
+├─ tests/
+│  ├─ webhook.test.ts                     ★ idempotencia y firma inválida
+│  ├─ booking.test.ts                     ★ sin cita confirmada si Cal.com falla
+│  ├─ rls.test.ts                           un usuario no ve otra empresa
+│  └─ agent-cases/                        ★ 20 llamadas de prueba con su resultado esperado
+├─ scripts/
+│  └─ weekly-report.ts                    ★ informe semanal por empresa
+└─ docs/
+   ├─ ARCHITECTURE.md
+   ├─ SETUP.md                            ★ cuentas, variables, número y desvío
+   └─ ONBOARDING-CLIENTE.md               ★ pasos para dar de alta un cliente
+```
+
+Regla de capas: `app/api` valida la entrada y llama a `services`. `services` usa `lib` y nunca importa nada de `app`. Ningún servicio fuera de `services/voice/` importa código de ElevenLabs.
+
+## Flujo de una llamada
+
+1. El cliente desvía a nuestro número español (Twilio/SIP) las llamadas que no atiende o que entran fuera de horario.
+2. El agente de ElevenLabs avisa de que es un asistente virtual y atiende la llamada con el prompt y las FAQ de esa empresa.
+3. Si la persona quiere una cita, el agente llama a `get_slots`. La API identifica la empresa y consulta Cal.com.
+4. Con el hueco elegido, el agente llama a `create_booking`. El agente solo confirma la cita cuando Cal.com devuelve el `uid` de la reserva.
+5. Al colgar, ElevenLabs envía el evento de fin de llamada al webhook. La API comprueba la firma, guarda el evento en `eventos_webhook` (idempotente por id del proveedor) y registra la llamada.
+6. Si hay lead o cita, se avisa al cliente.
+
+## Datos (mínimo para el piloto)
+
+| Tabla | Campos clave |
+| --- | --- |
+| `empresas` | id, nombre, sector (`inmobiliaria`, `fisio`, `taller`), zona_horaria, horario (jsonb), calcom_event_type_id, voice_agent_id, telefono_desvio, plan, minutos_incluidos, precio_exceso_eur, ciclo_inicio |
+| `usuarios_empresa` | user_id, empresa_id, rol (`owner`, `staff`, `agw_admin`) |
+| `llamadas` | id, empresa_id, proveedor_call_id (único), inicio, duracion_s, duracion_facturable_s, motivo_desvio (`fuera_horario`, `sin_contestar`, `desconocido`), fuera_de_horario, recuperada, resultado (`lead`, `cita`, `info`, `transferida`, `colgada`), resumen, transcripcion (nullable), idioma |
+| `leads` | id, empresa_id, llamada_id, nombre, telefono, motivo, datos (jsonb validado con zod según el sector) |
+| `citas` | id, empresa_id, llamada_id, cita_externa_id (uid de Cal.com, único), inicio, estado |
+| `eventos_webhook` | id, proveedor, evento_id (único), payload, procesado_en, error |
+
+Todas las tablas con `empresa_id` llevan RLS: un usuario solo lee las filas de su empresa, y `agw_admin` las lee todas. Las rutas de voz usan el service role y deducen la empresa del agente que llama, nunca de un dato que diga quien llama.
+
+Vista `consumo_mensual`: minutos facturables por empresa y ciclo, para métricas, plan y admin.
+
+Llamada "recuperada": desviada (fuera de horario o sin contestar) y terminada en lead o cita.
+
+Llamada "fuera de horario": se calcula con `empresas.horario` en la zona horaria de la empresa, no con la hora del desvío.
+
+## Reglas que no se rompen
+
+- No se confirma ninguna cita sin el `uid` de Cal.com. Ante un error, el agente toma el recado.
+- Webhooks: firma verificada, procesamiento idempotente y error registrado en `eventos_webhook.error`.
+- Transcripciones: se informa al inicio de la llamada, la retención es de 90 días y se pueden desactivar por empresa (`transcripcion = null`).
+- Sin datos de salud ni datos que no hagan falta para el motivo de la llamada.
+- Los secretos solo viven en variables de entorno (Vercel) y nunca en el repositorio.
+
+## Variables de entorno
+
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_WEBHOOK_SECRET`, `VOICE_TOOLS_SECRET` (comparte la API con las herramientas del agente), `CALCOM_API_KEY` (una por empresa cuando haya más de una; guardada cifrada o en Vault), `NOTIFY_EMAIL_API_KEY`.
+
+## Qué se recicla de agw-responde
+
+La marca y el diseño visual, el modelo multiempresa con RLS, la tabla de eventos con idempotencia y `citas.cita_externa_id`. El código no se reutiliza.
+
+## Pendiente
+
+- Validar ElevenLabs en español e inglés (2 h, con los casos de `tests/agent-cases/`) antes de programar encima.
+- Comprobar el formato exacto del webhook y de las herramientas de ElevenLabs en su documentación actual y fijarlo en `lib/validation/`.
+- Pedir el número fijo español.
