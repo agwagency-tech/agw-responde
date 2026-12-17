@@ -4,6 +4,17 @@ Recepcionista de voz con IA para pymes de Mallorca (inmobiliarias, fisioterapeut
 
 @AGENTS.md
 
+## Documentos (léelos antes de tocar su tema)
+- `docs/PRODUCT.md`: qué hacemos, para quién y qué se queda fuera. Nada fuera de alcance sin preguntar.
+- `docs/DESIGN.md`: colores, tipografía y piezas de interfaz.
+- `docs/ARCHITECTURE.md`: estructura, capas y flujo de una llamada.
+- `docs/DATABASE.md`: tablas, relaciones y reglas del esquema.
+- `docs/SECURITY.md`: quién entra, qué puede tocar y RGPD.
+- `docs/CODE-STYLE.md`: nombres, idioma y convenciones.
+- `docs/TESTING.md`: lo que no puede fallar nunca y cómo se prueba.
+- `docs/PROVEEDORES.md`: servicios externos y plan de salida de cada uno.
+Si un cambio deja uno de estos documentos desactualizado, actualízalo en el mismo commit.
+
 ## Reglas que no se rompen
 - `src/app/api` valida la entrada y llama a `src/services`. `services` nunca importa de `app`.
 - Solo `src/services/voice/` conoce ElevenLabs.
