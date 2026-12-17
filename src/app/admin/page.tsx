@@ -14,6 +14,12 @@ export default async function AdminPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-xl font-semibold">Clientes</h2>
+        <Link href="/admin/empresas/nueva" className="rounded-base bg-marca-700 px-4 py-2 text-sm font-medium text-white hover:bg-marca-900">
+          Nueva empresa
+        </Link>
+      </div>
       {error && <ErrorCarga />}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi etiqueta="Clientes" valor={entero(clientes.length)} />

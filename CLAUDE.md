@@ -38,4 +38,4 @@ Si un cambio deja uno de estos documentos desactualizado, actualízalo en el mis
   (con el MCP) tras enseñar el SQL. Desde el primer cliente: primero en local y nunca destructivas sin confirmación.
 - Datos demo: empresas con id `00000000-0000-0000-0000-00000000000x`. Se borran antes del primer cliente real.
 - Tras cambiar el esquema: `supabase/tests/rls.sql` debe terminar en "RLS OK" y hay que regenerar `src/lib/supabase/database.types.ts`.
-- Portal v0 de solo lectura: login, admin sencillo y panel del cliente con calendario, historial de llamadas, métricas y plan.
+- Portal v0: login, admin sencillo y panel del cliente con calendario, historial de llamadas, métricas y plan. El cliente solo lee. El admin da altas (empresa, usuario, Cal.com) con la secret key desde `src/services/altas.ts`, siempre tras `exigirAdmin()`.

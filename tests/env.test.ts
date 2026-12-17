@@ -4,7 +4,7 @@ import { parseServerEnv } from "@/config/env";
 const base = {
   SUPABASE_URL: "https://demo.supabase.co",
   SUPABASE_ANON_KEY: "anon",
-  SUPABASE_SERVICE_ROLE_KEY: "service",
+  SUPABASE_SECRET_KEY: "service",
 };
 
 describe("parseServerEnv", () => {

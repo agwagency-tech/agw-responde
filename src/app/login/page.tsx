@@ -4,7 +4,8 @@ import { obtenerSesion, rutaDeInicio } from "@/lib/auth/sesion";
 import { cerrarSesion } from "./actions";
 import { FormularioLogin } from "./FormularioLogin";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { error } = await searchParams;
   const sesion = await obtenerSesion();
   if (sesion.tipo === "admin" || sesion.tipo === "cliente") redirect(rutaDeInicio(sesion));
 
@@ -15,6 +16,11 @@ export default async function LoginPage() {
           <Logo />
           <p className="text-sm text-tinta-suave">Accede al panel de tu recepción con IA.</p>
         </div>
+        {error === "enlace" && (
+          <p role="alert" className="mb-4 rounded-base bg-ambar-100 px-3 py-2 text-sm text-ambar-700">
+            El enlace ha caducado o ya se usó. Pide a AGW que te reenvíe la invitación.
+          </p>
+        )}
         {sesion.tipo === "sin_empresa" ? (
           <div className="flex flex-col gap-4">
             <p className="rounded-base bg-ambar-100 px-3 py-2 text-sm text-ambar-700">

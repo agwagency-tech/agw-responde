@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${firaSans.variable} ${firaCode.variable} h-full antialiased`}>
+    <html lang="es" suppressHydrationWarning className={`${firaSans.variable} ${firaCode.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );
