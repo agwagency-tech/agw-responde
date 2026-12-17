@@ -1,6 +1,6 @@
 <!-- Plantilla "Invite user" de Supabase Auth. Pegar en Authentication > Email Templates > Invite user.
      Asunto: Tu acceso a AGW Responde
-     El logo se sirve desde {{ .SiteURL }}/brand/logo-email.png: se ve cuando Site URL sea la URL pública (Vercel). -->
+     El logo se sirve desde el bucket público "marca" de Supabase Storage (public/brand/logo-email.png subido allí). -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,19 +13,10 @@
   <tr>
     <td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e2e8e4;border-radius:12px;overflow:hidden;">
-        <!-- Cabecera -->
+        <!-- Cabecera: solo el logotipo -->
         <tr>
-          <td style="background-color:#14532d;padding:24px 32px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td style="padding-right:12px;vertical-align:middle;">
-                  <img src="{{ .SiteURL }}/brand/logo-email.png" width="40" height="40" alt="" style="display:block;border:0;">
-                </td>
-                <td style="vertical-align:middle;font-family:'Fira Sans',Arial,Helvetica,sans-serif;font-size:20px;font-weight:600;color:#ffffff;">
-                  AGW Responde
-                </td>
-              </tr>
-            </table>
+          <td align="center" style="background-color:#14532d;padding:28px 32px;">
+            <img src="https://wpdpdyawvquaowaoveww.supabase.co/storage/v1/object/public/marca/logo-email.png" width="56" height="56" alt="AGW Responde" style="display:block;border:0;font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#ffffff;">
           </td>
         </tr>
         <!-- Cuerpo -->
