@@ -101,3 +101,51 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- Citas futuras para que el calendario de la demo tenga contenido: 8 por empresa
+-- en las próximas tres semanas, cada una con su llamada de los últimos días.
+do $$
+declare
+  emp record;
+  i int;
+  v_llamada uuid;
+  v_lead uuid;
+  v_inicio timestamptz;
+  v_cita timestamptz;
+  v_motivo text;
+  v_nombre text;
+  v_tel text;
+begin
+  perform setseed(0.7);
+  for emp in select id, sector from public.empresas where id::text like '00000000-0000-0000-0000-00000000000%' loop
+    if exists (select 1 from public.llamadas where empresa_id = emp.id and proveedor_call_id like 'demo-futuro-%') then
+      continue;
+    end if;
+    for i in 1..8 loop
+      v_inicio := date_trunc('hour', now()) - make_interval(days => floor(random() * 5)::int, hours => 1 + floor(random() * 10)::int);
+      v_cita := date_trunc('day', now()) + make_interval(days => 1 + floor(random() * 20)::int,
+                hours => (array[8,9,10,11,15,16,17])[1 + floor(random() * 7)::int], mins => (array[0,30])[1 + floor(random() * 2)::int]);
+      v_nombre := (array['Marta Ferrer','Joan Pons','Laura Gómez','Pere Vidal','Ana Ruiz','Miquel Coll','Sofía Martín','Toni Bauzà'])[i];
+      v_tel := '+34 6' || lpad(floor(random() * 100000000)::text, 8, '0');
+      v_motivo := case emp.sector
+        when 'inmobiliaria' then (array['Visita al piso de Santa Catalina','Valoración de vivienda en Son Armadams','Visita al ático de Portixol'])[1 + floor(random() * 3)::int]
+        when 'fisio' then (array['Primera visita, dolor lumbar','Sesión de readaptación','Revisión de hombro'])[1 + floor(random() * 3)::int]
+        else (array['Revisión de frenos','Cambio de aceite','Pre-ITV'])[1 + floor(random() * 3)::int] end;
+
+      insert into public.llamadas (empresa_id, proveedor, proveedor_call_id, inicio, duracion_s, duracion_facturable_s,
+                                   telefono_llamante, motivo_desvio, fuera_de_horario, resultado, resumen, transcripcion, idioma)
+      values (emp.id, 'demo', 'demo-futuro-' || emp.id || '-' || i, v_inicio, 90 + floor(random() * 150)::int, 90 + floor(random() * 150)::int,
+              v_tel, 'fuera_horario', true, 'cita', v_nombre || ' reserva cita. ' || v_motivo || '.',
+              'Asistente: Hola, soy el asistente virtual. Esta llamada se transcribe. ¿En qué puedo ayudarle?' || E'\n' ||
+              'Cliente: ' || v_motivo || '.' || E'\n' || 'Asistente: Tengo hueco, se la reservo.', 'es')
+      returning id into v_llamada;
+
+      insert into public.leads (empresa_id, llamada_id, nombre, telefono, motivo, creado_en)
+      values (emp.id, v_llamada, v_nombre, v_tel, v_motivo, v_inicio)
+      returning id into v_lead;
+
+      insert into public.citas (empresa_id, llamada_id, lead_id, cita_externa_id, titulo, inicio, fin, estado)
+      values (emp.id, v_llamada, v_lead, 'demo-' || v_llamada, v_motivo, v_cita, v_cita + interval '45 minutes', 'confirmada');
+    end loop;
+  end loop;
+end $$;

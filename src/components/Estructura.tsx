@@ -35,11 +35,3 @@ export function Estructura({
     </div>
   );
 }
-
-export function EnConstruccion({ que }: { que: string }) {
-  return (
-    <div className="rounded-card border border-borde bg-superficie p-6 text-sm text-tinta-suave">
-      {que} llega en la siguiente fase del portal.
-    </div>
-  );
-}
