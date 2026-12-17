@@ -3,12 +3,13 @@ import { z } from "zod";
 /**
  * Variables de entorno de servidor. Se validan una vez, la primera vez que
  * se piden, para que `next build` en CI no exija secretos.
- * Las de voz, Cal.com y email son opcionales hasta que exista el núcleo de voz.
+ * Las de voz, Cal.com, email y service role son opcionales hasta que exista el núcleo de voz.
  */
 const serverSchema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_ANON_KEY: z.string().min(1),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  // Solo para el servidor (ingesta de llamadas, altas). El portal v0 no la usa.
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   ELEVENLABS_API_KEY: z.string().min(1).optional(),
   ELEVENLABS_WEBHOOK_SECRET: z.string().min(1).optional(),
   VOICE_TOOLS_SECRET: z.string().min(32).optional(),

@@ -13,15 +13,13 @@ describe("parseServerEnv", () => {
   });
 
   it("falla si falta una variable obligatoria y no muestra valores", () => {
-    const { SUPABASE_SERVICE_ROLE_KEY: _omit, ...rest } = base;
+    const { SUPABASE_ANON_KEY: _omit, ...rest } = base;
     void _omit;
-    expect(() => parseServerEnv({ ...rest, SUPABASE_ANON_KEY: "secreto-anon" })).toThrow(
-      /SUPABASE_SERVICE_ROLE_KEY/,
-    );
+    expect(() => parseServerEnv({ ...rest, SUPABASE_URL: "secreto-url" })).toThrow(/SUPABASE_ANON_KEY/);
     try {
-      parseServerEnv({ ...rest, SUPABASE_ANON_KEY: "secreto-anon" });
+      parseServerEnv({ ...rest, SUPABASE_URL: "secreto-url" });
     } catch (e) {
-      expect(String(e)).not.toContain("secreto-anon");
+      expect(String(e)).not.toContain("secreto-url");
     }
   });
 

@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Sin Cache Components: el portal es privado y por usuario; todo se renderiza
+  // en cada petición. Más simple de mantener para un solo operador.
   turbopack: {
     rules: {
       "*.css": {

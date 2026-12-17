@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Paleta del brand kit de AGW Responde (docs/brand/brand-kit.svg).
+   Prohibido: gradientes, neón y hex fuera de esta paleta. */
+@theme {
+  --color-marca-900: #14532d;
+  --color-marca-700: #15803d;
+  --color-marca-600: #16a34a;
+  --color-marca-100: #dcfce7;
+  --color-marca-50: #f0fdf4;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-fondo: #f6faf7;
+  --color-superficie: #ffffff;
+  --color-tinta: #0f172a;
+  --color-tinta-suave: #475569;
+  --color-borde: #e2e8e4;
+  --color-muted: #edf2ed;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ambar-100: #fef3c7;
+  --color-ambar-500: #d97706;
+  --color-ambar-700: #92400e;
+  --color-rojo-100: #fee2e2;
+  --color-rojo-700: #b91c1c;
+
+  --radius-base: 8px;
+  --radius-card: 12px;
+
+  --font-sans: var(--font-fira-sans), "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-fira-code), Consolas, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}
+
+/* Cifras siempre en Fira Code 600 con números tabulares. */
+.cifra {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
