@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Estructura } from "@/components/Estructura";
-import { obtenerSesion, rutaDeInicio } from "@/services/sesion";
+import { obtenerSesion, rutaDeInicio } from "@/lib/auth/sesion";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const sesion = await obtenerSesion();

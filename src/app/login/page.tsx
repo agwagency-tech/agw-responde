@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/marca/Logo";
-import { obtenerSesion, rutaDeInicio } from "@/services/sesion";
+import { obtenerSesion, rutaDeInicio } from "@/lib/auth/sesion";
 import { cerrarSesion } from "./actions";
 import { FormularioLogin } from "./FormularioLogin";
 

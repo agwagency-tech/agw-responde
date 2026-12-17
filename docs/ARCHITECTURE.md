@@ -2,7 +2,7 @@
 
 Recepcionista de voz con IA para pymes de Mallorca. Atiende las llamadas que hoy se pierden (fuera de horario o cuando nadie coge), las convierte en un lead o una cita y deja registro de cada una.
 
-Versión 0.2, del 17 de diciembre de 2026. Alcance: piloto con tres sectores (inmobiliarias, fisioterapeutas y talleres) y portal v0 antes de la primera firma.
+Versión 0.3, del 17 de diciembre de 2026. Alcance: piloto con tres sectores (inmobiliarias, fisioterapeutas y talleres) y portal v0 antes de la primera firma.
 
 ## Decisiones
 
@@ -30,6 +30,8 @@ agw-voice/
 │  │  ├─ login/                             autenticación (Supabase Auth)
 │  │  ├─ (portal)/                          portal del cliente: llamadas, citas, minutos, plan
 │  │  └─ admin/                             panel de AGW: clientes, consumo, errores, margen
+│  ├─ components/                         piezas de interfaz compartidas (estructura, navegación, marca)
+│  ├─ proxy.ts                            refresca la sesión y protege /panel y /admin (Next 16: antes middleware)
 │  ├─ services/                           lógica de negocio; no conoce HTTP
 │  │  ├─ voice/provider.ts                ★ interfaz VoiceProvider y tipos comunes
 │  │  ├─ voice/elevenlabs.ts              ★ adaptador: firma, parseo, normalización
@@ -37,7 +39,7 @@ agw-voice/
 │  │  ├─ calls.ts                         ★ registrar llamada, calcular fuera_de_horario, crear lead
 │  │  └─ notify.ts                        ★ aviso al cliente por email con cada lead o cita
 │  ├─ lib/
-│  │  ├─ supabase/                        ★ cliente de servidor (service role) y cliente de usuario
+│  │  ├─ supabase/                        ★ cliente de servidor (service role) y cliente de usuario; tipos generados
 │  │  ├─ validation/                      ★ esquemas zod de cada payload de entrada
 │  │  ├─ errors.ts                        ★ errores tipados y respuestas seguras al agente
 │  │  └─ auth/                              sesión, roles y empresa del usuario
@@ -51,16 +53,18 @@ agw-voice/
 │     └─ CHANGELOG.md                     ★ qué cambió en cada versión del prompt
 ├─ supabase/
 │  ├─ migrations/                         ★ esquema y políticas RLS
-│  └─ seed.sql                            ★ empresa de demostración
+│  ├─ seed.sql                            ★ empresas de demostración (una por sector)
+│  └─ tests/rls.sql                         un usuario no ve otra empresa (SQL, se deshace al terminar)
 ├─ tests/
 │  ├─ webhook.test.ts                     ★ idempotencia y firma inválida
 │  ├─ booking.test.ts                     ★ sin cita confirmada si Cal.com falla
-│  ├─ rls.test.ts                           un usuario no ve otra empresa
 │  └─ agent-cases/                        ★ 20 llamadas de prueba con su resultado esperado
 ├─ scripts/
 │  └─ weekly-report.ts                    ★ informe semanal por empresa
+├─ public/brand/                          logo (dial verde) para fondo claro y fondo verde
 └─ docs/
    ├─ ARCHITECTURE.md
+   ├─ brand/brand-kit.svg                 paleta, tipografía y reglas de marca
    ├─ SETUP.md                            ★ cuentas, variables, número y desvío
    └─ ONBOARDING-CLIENTE.md               ★ pasos para dar de alta un cliente
 ```

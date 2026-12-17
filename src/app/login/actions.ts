@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { obtenerSesion, rutaDeInicio } from "@/services/sesion";
+import { obtenerSesion, rutaDeInicio } from "@/lib/auth/sesion";
 
 const credenciales = z.object({
   email: z.email(),

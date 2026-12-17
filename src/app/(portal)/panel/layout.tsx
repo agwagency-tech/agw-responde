@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Estructura } from "@/components/Estructura";
-import { obtenerSesion, rutaDeInicio } from "@/services/sesion";
+import { obtenerSesion, rutaDeInicio } from "@/lib/auth/sesion";
 
 const SECTOR: Record<string, string> = { inmobiliaria: "Inmobiliaria", fisio: "Fisioterapia", taller: "Taller" };
 
