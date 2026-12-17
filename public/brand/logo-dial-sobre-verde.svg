@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AGW Responde">
+<title>AGW Responde</title>
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<line x1="32.00" y1="19.00" x2="32.00" y2="5.00" stroke="#dcfce7"/>
+<line x1="38.50" y1="20.74" x2="45.50" y2="8.62" stroke="#dcfce7"/>
+<line x1="43.26" y1="25.50" x2="55.38" y2="18.50" stroke="#dcfce7"/>
+<line x1="45.00" y1="32.00" x2="59.00" y2="32.00" stroke="#dcfce7"/>
+<line x1="43.26" y1="38.50" x2="55.38" y2="45.50" stroke="#dcfce7"/>
+<line x1="38.50" y1="43.26" x2="45.50" y2="55.38" stroke="#ffffff"/>
+<line x1="32.00" y1="45.00" x2="32.00" y2="59.00" stroke="#ffffff"/>
+<line x1="25.50" y1="43.26" x2="18.50" y2="55.38" stroke="#ffffff"/>
+<line x1="20.74" y1="38.50" x2="8.62" y2="45.50" stroke="#ffffff"/>
+<line x1="19.00" y1="32.00" x2="5.00" y2="32.00" stroke="#ffffff"/>
+<line x1="20.74" y1="25.50" x2="8.62" y2="18.50" stroke="#ffffff"/>
+<line x1="25.50" y1="20.74" x2="18.50" y2="8.62" stroke="#ffffff"/>
+</g>
+</svg>
