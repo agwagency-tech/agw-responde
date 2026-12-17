@@ -23,5 +23,8 @@ Recepcionista de voz con IA para pymes de Mallorca (inmobiliarias, fisioterapeut
 - Empieza cada fase con un plan y espera el visto bueno.
 - Una fase por rama. Commits pequeños.
 - No añadas dependencias sin preguntar.
-- No apliques migraciones fuera de Supabase local: ni con la CLI ni con el MCP.
+- Migraciones: un archivo por cambio en `supabase/migrations/`. Mientras no haya clientes reales se aplican directamente en el proyecto de Supabase
+  (con el MCP) tras enseñar el SQL. Desde el primer cliente: primero en local y nunca destructivas sin confirmación.
+- Datos demo: empresas con id `00000000-0000-0000-0000-00000000000x`. Se borran antes del primer cliente real.
+- Tras cambiar el esquema: `supabase/tests/rls.sql` debe terminar en "RLS OK" y hay que regenerar `src/lib/supabase/database.types.ts`.
 - Portal v0 de solo lectura: login, admin sencillo y panel del cliente con calendario, historial de llamadas, métricas y plan.
