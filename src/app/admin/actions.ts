@@ -44,16 +44,16 @@ export async function accionInvitar(_prev: EstadoFormulario, formData: FormData)
 const esquemaCalcom = z.object({
   empresaId: uuid,
   apiKey: z.string().trim().min(10).max(200),
-  eventTypeId: z.coerce.number().int().positive(),
+  evento: z.string().trim().min(1).max(300),
 });
 
 export async function accionConectarCalcom(_prev: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
   await exigirAdmin();
   const parsed = esquemaCalcom.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { tipo: "error", texto: "Revisa la API key y el id del tipo de evento (solo números)." };
+  if (!parsed.success) return { tipo: "error", texto: "Revisa la API key y el enlace del evento." };
 
-  const { empresaId, apiKey, eventTypeId } = parsed.data;
-  const r = await conectarCalcom(empresaId, apiKey, eventTypeId);
+  const { empresaId, apiKey, evento } = parsed.data;
+  const r = await conectarCalcom(empresaId, apiKey, evento);
   if (!r.ok) return { tipo: "error", texto: r.error };
   revalidatePath(`/admin/empresas/${empresaId}`);
   return { tipo: "ok", texto: `Conectado: «${r.datos.titulo}».` };

@@ -43,8 +43,8 @@ export function FormularioCalcom({ empresaId, conectado }: { empresaId: string; 
           <Campo etiqueta="API key de Cal.com">
             <input name="apiKey" type="password" autoComplete="off" required className={claseCampo} />
           </Campo>
-          <Campo etiqueta="Id del tipo de evento">
-            <input name="eventTypeId" inputMode="numeric" pattern="[0-9]+" required className={`${claseCampo} cifra`} />
+          <Campo etiqueta="Enlace de reserva del evento">
+            <input name="evento" required placeholder="cal.com/usuario/consulta" className={claseCampo} />
           </Campo>
         </div>
         <div>

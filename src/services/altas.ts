@@ -3,7 +3,7 @@ import { serverEnv } from "@/config/env";
 import { MINUTOS_POR_PLAN, PRECIO_EXCESO_EUR } from "@/lib/planes";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
-import { comprobarCalcom } from "./calcom";
+import { comprobarCalcom, leerReferenciaEvento, resolverSlug } from "./calcom";
 
 /**
  * Altas desde el panel de AGW: empresas, usuarios y conexión con Cal.com.
@@ -78,7 +78,19 @@ export async function listarUsuarios(empresaId: string) {
   return { usuarios, error: null };
 }
 
-export async function conectarCalcom(empresaId: string, apiKey: string, eventTypeId: number): Promise<Resultado<{ titulo: string }>> {
+/** `evento`: enlace de reserva (cal.com/usuario/slug), slug o id numérico. */
+export async function conectarCalcom(empresaId: string, apiKey: string, evento: string): Promise<Resultado<{ titulo: string }>> {
+  const ref = leerReferenciaEvento(evento);
+  if (!ref) return { ok: false, error: "No reconozco ese enlace. Pega el enlace de reserva, p. ej. cal.com/usuario/consulta." };
+  let eventTypeId: number;
+  if ("id" in ref) {
+    eventTypeId = ref.id;
+  } else {
+    const r = await resolverSlug(apiKey, ref.slug);
+    if (!r.ok) return r;
+    eventTypeId = r.id;
+  }
+
   const prueba = await comprobarCalcom(apiKey, eventTypeId);
   if (!prueba.ok) return prueba;
 
