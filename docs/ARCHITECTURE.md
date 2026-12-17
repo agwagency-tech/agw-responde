@@ -2,7 +2,7 @@
 
 Recepcionista de voz con IA para pymes de Mallorca. Atiende las llamadas que hoy se pierden (fuera de horario o cuando nadie coge), las convierte en un lead o una cita y deja registro de cada una.
 
-Versión 0.3, del 17 de diciembre de 2026. Alcance: piloto con tres sectores (inmobiliarias, fisioterapeutas y talleres) y portal v0 antes de la primera firma.
+Versión 0.4, del 17 de diciembre de 2026 (E1: altas desde /admin). Alcance: piloto con tres sectores (inmobiliarias, fisioterapeutas y talleres) y portal v0 antes de la primera firma.
 
 ## Decisiones
 
@@ -90,6 +90,7 @@ Regla de capas: `app/api` valida la entrada y llama a `services`. `services` usa
 | `leads` | id, empresa_id, llamada_id, nombre, telefono, motivo, datos (jsonb validado con zod según el sector) |
 | `citas` | id, empresa_id, llamada_id, cita_externa_id (uid de Cal.com, único), inicio, estado |
 | `eventos_webhook` | id, proveedor, evento_id (único), payload, procesado_en, error |
+| `integraciones_calcom` | empresa_id, secreto_id (API key cifrada en Supabase Vault), estado (`ok`, `error`), ultimo_error, comprobado_en. Solo la lee el admin; la key solo la descifra el servidor con `calcom_leer_clave` |
 
 Todas las tablas con `empresa_id` llevan RLS: un usuario solo lee las filas de su empresa, y `agw_admin` las lee todas. Las rutas de voz usan el service role y deducen la empresa del agente que llama, nunca de un dato que diga quien llama.
 
@@ -109,7 +110,9 @@ Llamada "fuera de horario": se calcula con `empresas.horario` en la zona horaria
 
 ## Variables de entorno
 
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_WEBHOOK_SECRET`, `VOICE_TOOLS_SECRET` (comparte la API con las herramientas del agente), `CALCOM_API_KEY` (una por empresa cuando haya más de una; guardada cifrada o en Vault), `NOTIFY_EMAIL_API_KEY`.
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_ANON_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_WEBHOOK_SECRET`, `VOICE_TOOLS_SECRET` (comparte la API con las herramientas del agente), `APP_URL` (URL pública del portal, destino de las invitaciones), `NOTIFY_EMAIL_API_KEY`. La API key de Cal.com no es una variable: hay una por empresa y vive en Supabase Vault.
+
+Altas (E1): `/admin/empresas/nueva` crea la empresa; desde su ficha se invita al usuario (email de Supabase con la plantilla "Invite user" apuntando a `{{ .RedirectTo }}/auth/confirmar?token_hash={{ .TokenHash }}&type=invite`) y se conecta Cal.com. Todo con la secret key, detrás de `exigirAdmin()`.
 
 ## Qué se recicla de agw-responde
 

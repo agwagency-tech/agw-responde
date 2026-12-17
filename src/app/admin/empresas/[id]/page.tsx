@@ -5,6 +5,10 @@ import { erroresWebhook, obtenerEmpresa } from "@/services/admin";
 import { listarLlamadas, resumenMes } from "@/services/panel";
 import { BarraUso, ErrorCarga, EtiquetaResultado, Kpi, Tarjeta, Vacio } from "@/components/ui";
 import { ETIQUETA_PLAN, ETIQUETA_SECTOR, duracion, entero, euros, fechaCorta, hora } from "@/lib/formato";
+import { hayClaveSecreta } from "@/lib/supabase/admin";
+import { estadoCalcom, listarUsuarios } from "@/services/altas";
+import { Aviso } from "@/components/formulario";
+import { FormularioCalcom, FormularioInvitar } from "./FormulariosAlta";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,6 +28,10 @@ export default async function FichaEmpresaPage({ params }: PageProps<"/admin/emp
     erroresWebhook(empresa.id, 10),
   ]);
   const actual = resumen.actual;
+  const conClave = hayClaveSecreta();
+  const [usuarios, calcom] = conClave
+    ? await Promise.all([listarUsuarios(empresa.id), estadoCalcom(empresa.id)])
+    : [{ usuarios: [], error: null }, null];
 
   return (
     <div className="flex flex-col gap-6">
@@ -36,12 +44,56 @@ export default async function FichaEmpresaPage({ params }: PageProps<"/admin/emp
           {euros(Number(empresa.precio_exceso_eur))}/min extra
         </p>
         <p className="cifra mt-1 text-xs font-normal text-tinta-suave">
-          Agente: {empresa.voice_agent_id ?? "sin asignar"} · Cal.com: {empresa.calcom_event_type_id ?? "sin conectar"} · Desvío:{" "}
+          Agente: {empresa.voice_agent_id ?? "sin asignar"} · Desvío:{" "}
           {empresa.telefono_desvio ?? "sin número"}
         </p>
       </div>
 
       {(resumen.error || llamadas.error || errores.error) && <ErrorCarga />}
+
+      {!conClave && <Aviso tipo="error" texto="Falta SUPABASE_SECRET_KEY: no se pueden invitar usuarios ni conectar Cal.com." />}
+
+      {conClave && (
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Tarjeta titulo="Usuarios">
+            {usuarios.error && <ErrorCarga />}
+            {usuarios.usuarios.length === 0 ? (
+              <Vacio texto="Sin usuarios. Invita al dueño del negocio." />
+            ) : (
+              <ul className="mb-4 divide-y divide-borde">
+                {usuarios.usuarios.map((u) => (
+                  <li key={u.id} className="flex items-center gap-3 py-2 text-sm">
+                    <span className="truncate">{u.email}</span>
+                    <span className="text-xs text-tinta-suave">{u.rol}</span>
+                    {u.pendiente && (
+                      <span className="ml-auto rounded-full bg-ambar-100 px-2 py-0.5 text-xs font-medium text-ambar-700">Invitación pendiente</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <FormularioInvitar empresaId={empresa.id} />
+          </Tarjeta>
+
+          <Tarjeta titulo="Cal.com">
+            <p className="mb-3 text-sm">
+              {calcom ? (
+                <>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${calcom.estado === "ok" ? "bg-marca-100 text-marca-900" : "bg-rojo-100 text-rojo-700"}`}>
+                    {calcom.estado === "ok" ? "Conectado" : "Con error"}
+                  </span>{" "}
+                  <span className="cifra font-normal">evento {empresa.calcom_event_type_id}</span>
+                  <span className="text-tinta-suave"> · comprobado el {fechaCorta(calcom.comprobado_en, zona)} a las {hora(calcom.comprobado_en, zona)}</span>
+                  {calcom.ultimo_error && <span className="block text-rojo-700">{calcom.ultimo_error}</span>}
+                </>
+              ) : (
+                <span className="text-tinta-suave">Sin conectar.</span>
+              )}
+            </p>
+            <FormularioCalcom empresaId={empresa.id} conectado={Boolean(calcom)} />
+          </Tarjeta>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi etiqueta="Recuperadas este mes" valor={entero(actual?.recuperadas ?? 0)} />

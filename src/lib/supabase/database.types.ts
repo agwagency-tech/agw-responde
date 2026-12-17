@@ -202,6 +202,39 @@ export type Database = {
           },
         ]
       }
+      integraciones_calcom: {
+        Row: {
+          comprobado_en: string
+          empresa_id: string
+          estado: string
+          secreto_id: string
+          ultimo_error: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          comprobado_en?: string
+          empresa_id: string
+          estado: string
+          secreto_id: string
+          ultimo_error?: string | null
+        }
+        Update: {
+          comprobado_en?: string
+          empresa_id?: string
+          estado?: string
+          secreto_id?: string
+          ultimo_error?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integraciones_calcom_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           creado_en: string
@@ -388,7 +421,11 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      calcom_guardar_clave: {
+        Args: { p_clave: string; p_empresa: string }
+        Returns: undefined
+      }
+      calcom_leer_clave: { Args: { p_empresa: string }; Returns: string }
     }
     Enums: {
       estado_cita: "confirmada" | "reprogramada" | "cancelada" | "completada"

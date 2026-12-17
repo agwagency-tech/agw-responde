@@ -10,6 +10,8 @@ values ('11111111-1111-1111-1111-111111111111', 'test-inmo@agw.invalid', 'authen
 insert into public.usuarios_empresa (user_id, empresa_id)
 values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001');
 insert into public.agw_admins (user_id) values ('22222222-2222-2222-2222-222222222222');
+insert into public.integraciones_calcom (empresa_id, secreto_id, estado)
+values ('00000000-0000-0000-0000-000000000002', gen_random_uuid(), 'ok');
 
 -- Usuario de la inmobiliaria: solo su empresa.
 set local role authenticated;
@@ -27,6 +29,17 @@ begin
     raise exception 'RLS consumo_mensual: ve consumo de otra empresa'; end if;
   if (select count(*) from public.llamadas) = 0 then raise exception 'RLS llamadas: no ve las suyas'; end if;
   if exists (select 1 from public.eventos_webhook) then raise exception 'RLS eventos_webhook: visible sin ser admin'; end if;
+  if exists (select 1 from public.integraciones_calcom) then raise exception 'RLS integraciones_calcom: visible sin ser admin'; end if;
+end $$;
+
+-- La API key de Cal.com no se puede leer desde una sesión de usuario.
+do $$
+begin
+  begin
+    perform public.calcom_leer_clave('00000000-0000-0000-0000-000000000001');
+    raise exception 'Vault: un usuario pudo leer la API key de Cal.com';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 -- Escritura bloqueada para usuarios autenticados (portal v0 de solo lectura).
@@ -51,6 +64,8 @@ end $$;
 set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
 do $$
 begin
+  if (select count(*) from public.integraciones_calcom) <> 1 then
+    raise exception 'RLS admin: no ve integraciones_calcom'; end if;
   if (select count(*) from public.empresas where id::text like '00000000-0000-0000-0000-00000000000%') <> 3 then
     raise exception 'RLS admin: no ve todas las empresas'; end if;
 end $$;
