@@ -16,7 +16,7 @@
 2. **El aislamiento lo impone la base de datos.** RLS en todas las tablas con `empresa_id`; el filtro por empresa en el código se suma a RLS, no la sustituye.
 3. **Usuarios autenticados: solo lectura.** Las escrituras las hace el servidor con la secret key, que nunca llega al navegador (`import "server-only"`). Las únicas acciones que escriben son las server actions de `src/app/admin/actions.ts`, y todas empiezan por `exigirAdmin()` y validan con zod.
 4. **`proxy.ts` protege `/panel` y `/admin`**, pero cada página vuelve a comprobar la sesión y el rol: el proxy no es la única barrera.
-5. **Webhooks:** firma verificada antes de leer el cuerpo, procesamiento idempotente por `evento_id` y error registrado, nunca devuelto con detalle.
+5. **Webhooks:** firma verificada antes de parsear el cuerpo, procesamiento idempotente por `evento_id` y error registrado, nunca devuelto con detalle. En `/api/voice/webhook` la firma es `ElevenLabs-Signature: t=<unix>,v0=<HMAC-SHA256 de "t.cuerpo">` con `ELEVENLABS_WEBHOOK_SECRET`, y se rechaza si tiene más de 30 minutos. El proxy de sesión no pasa por `/api/voice/`.
 6. **Entradas:** todo lo que entra por `src/app/api` se valida con zod antes de llegar a `services`.
 7. **Secretos:** solo en `.env.local` y en Vercel, leídos a través de `src/config/env.ts`. Los errores muestran el nombre de la variable, nunca su valor.
 8. **Errores al usuario:** mensajes genéricos. El detalle va al log del servidor sin datos personales.

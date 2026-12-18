@@ -128,3 +128,14 @@ export async function estadoCalcom(empresaId: string) {
     .maybeSingle();
   return data;
 }
+
+/** Asigna (o quita, con null) el agente de voz de la empresa. Con él se deduce la empresa en el webhook. */
+export async function vincularAgente(empresaId: string, agenteId: string | null): Promise<Resultado> {
+  const supabase = createSupabaseAdminClient();
+  const { error } = await supabase.from("empresas").update({ voice_agent_id: agenteId }).eq("id", empresaId);
+  if (error) {
+    if (error.code === "23505") return { ok: false, error: "Ese agente ya está asignado a otra empresa." };
+    return { ok: false, error: "No se pudo guardar el agente." };
+  }
+  return { ok: true, datos: undefined };
+}

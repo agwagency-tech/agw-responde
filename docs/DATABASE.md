@@ -38,7 +38,7 @@ empresas ─┬─< usuarios_empresa >── auth.users ──< agw_admins
 ## Retención
 
 - Transcripciones: 90 días, y desactivables por empresa (`transcripcion_activa = false` deja `transcripcion` en null). La purga automática está pendiente.
-- `eventos_webhook.payload`: pendiente de definir; propuesta 30 días, porque puede llevar la transcripción completa.
+- `eventos_webhook.payload`: se guarda recortado, sin transcripción ni resumen (`services/voice/elevenlabs.ts`), para no saltarse `transcripcion_activa`. Lleva los datos recogidos (nombre, teléfono, motivo): retención propuesta 30 días, purga pendiente.
 - Al dar de baja a un cliente, se borra su empresa y todo cae en cascada (`on delete cascade`).
 
 ## Datos demo
