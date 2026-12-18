@@ -22,7 +22,7 @@
 1. ElevenLabs → ElevenAgents → Ajustes → Webhooks → crear webhook post-call con la URL `https://agwresponde.com/api/voice/webhook` y eventos de transcripción.
 2. Copiar el secreto que muestra y guardarlo en Vercel como `ELEVENLABS_WEBHOOK_SECRET` (Production). Redesplegar.
 3. Activar el webhook para el workspace (o en los ajustes del agente).
-4. En el agente, pestaña Análisis → recogida de datos, crear los campos `nombre`, `telefono`, `motivo`, `quiere_cita`, `fecha_preferida` e `idioma` (tipo texto). Con esos nombres exactos se guardan en el lead.
+4. En el agente, pestaña Análisis → recogida de datos, crear los campos `nombre`, `telefono`, `motivo`, `quiere_cita`, `fecha_preferida`, `idioma` y `resumen` (tipo texto; `resumen`: "Resumen de la llamada en español, en 1 o 2 frases, sin datos de salud"). Con esos nombres exactos se guardan en el lead. El resumen automático de ElevenLabs sale en inglés: el panel usa `resumen` si existe.
 5. En `/admin/empresas/<id>`, tarjeta "Agente de voz", pegar el ID del agente (`agent_…`).
 6. Probar una llamada y revisar `/admin`: si no aparece, mirar `eventos_webhook.error` en Supabase.
 

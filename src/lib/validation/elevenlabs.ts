@@ -6,7 +6,8 @@ import { z } from "zod";
  * Formato: https://elevenlabs.io/docs/agents-platform/workflows/post-call-webhooks
  */
 
-const resultadoDato = z.object({ value: z.unknown().optional() }).loose();
+// La clave puede ser el nombre del campo o un id generado (aitem_…); en ese caso el nombre va en `name`.
+const resultadoDato = z.object({ name: z.string().nullish(), value: z.unknown().optional() }).loose();
 
 const turno = z
   .object({

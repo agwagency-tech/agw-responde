@@ -66,8 +66,12 @@ function siNo(v: unknown): boolean | null {
 
 function normalizar(e: EventoPostLlamada): LlamadaTerminada {
   const d = e.data;
-  const recogidos = d.analysis?.data_collection_results ?? {};
-  const valor = (clave: string) => recogidos[clave]?.value;
+  // Por nombre del campo: ElevenLabs a veces indexa por id (aitem_…) y pone el nombre en `name`.
+  const recogidos = new Map<string, unknown>();
+  for (const [clave, dato] of Object.entries(d.analysis?.data_collection_results ?? {})) {
+    recogidos.set((dato.name ?? clave).trim().toLowerCase(), dato.value);
+  }
+  const valor = (campo: string) => recogidos.get(campo);
 
   const variables = d.conversation_initiation_client_data?.dynamic_variables ?? {};
   const telefonoLlamante = texto(d.metadata.phone_call?.external_number) ?? texto(variables.system__caller_id);
@@ -94,7 +98,9 @@ function normalizar(e: EventoPostLlamada): LlamadaTerminada {
     inicio: new Date(d.metadata.start_time_unix_secs * 1000),
     duracionS: Math.round(d.metadata.call_duration_secs),
     telefonoLlamante,
-    resumen: texto(d.analysis?.transcript_summary ?? null)?.slice(0, 2000) ?? null,
+    // Preferimos el campo `resumen` (en español, lo pedimos en la recogida de datos);
+    // el resumen automático de ElevenLabs sale en inglés.
+    resumen: (texto(valor("resumen")) ?? texto(d.analysis?.transcript_summary ?? null))?.slice(0, 2000) ?? null,
     transcripcion,
     datos,
   };
