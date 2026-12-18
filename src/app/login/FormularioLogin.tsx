@@ -16,7 +16,7 @@ export function FormularioLogin() {
           type="email"
           autoComplete="email"
           required
-          className="rounded-base border border-borde bg-superficie px-3 py-2 font-normal outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-100"
+          className="rounded-base border border-borde bg-superficie px-3 py-2 text-base font-normal outline-none sm:text-sm focus:border-marca-600 focus:ring-2 focus:ring-marca-100"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -26,7 +26,7 @@ export function FormularioLogin() {
           type="password"
           autoComplete="current-password"
           required
-          className="rounded-base border border-borde bg-superficie px-3 py-2 font-normal outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-100"
+          className="rounded-base border border-borde bg-superficie px-3 py-2 text-base font-normal outline-none sm:text-sm focus:border-marca-600 focus:ring-2 focus:ring-marca-100"
         />
       </label>
       {estado.error && (

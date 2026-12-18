@@ -28,7 +28,7 @@ export default async function AdminPage() {
         <Kpi etiqueta={`Errores de webhook (${DIAS_ERRORES} días)`} valor={entero(totalErrores)} detalle={erroresSinEmpresa ? `${erroresSinEmpresa} sin empresa identificada` : undefined} />
       </div>
 
-      <div className="overflow-hidden rounded-card border border-borde bg-superficie">
+      <div className="overflow-x-auto rounded-card border border-borde bg-superficie">
         {clientes.length === 0 ? (
           <Vacio texto="No hay clientes todavía." />
         ) : (
@@ -36,11 +36,11 @@ export default async function AdminPage() {
             <thead className="bg-muted text-left text-tinta-suave">
               <tr>
                 <th className="px-4 py-3 font-medium">Cliente</th>
-                <th className="px-4 py-3 font-medium">Sector</th>
-                <th className="px-4 py-3 font-medium">Plan</th>
-                <th className="px-4 py-3 text-right font-medium">Minutos del mes</th>
+                <th className="hidden px-4 py-3 font-medium md:table-cell">Sector</th>
+                <th className="hidden px-4 py-3 font-medium sm:table-cell">Plan</th>
+                <th className="px-4 py-3 text-right font-medium">Minutos</th>
                 <th className="px-4 py-3 text-right font-medium">Recuperadas</th>
-                <th className="px-4 py-3 font-medium">Última llamada</th>
+                <th className="hidden px-4 py-3 font-medium lg:table-cell">Última llamada</th>
                 <th className="px-4 py-3 text-right font-medium">Errores</th>
               </tr>
             </thead>
@@ -53,13 +53,13 @@ export default async function AdminPage() {
                     <td className="px-4 py-3 font-medium">
                       <Link href={`/admin/empresas/${c.id}`} className="hover:text-marca-700">{c.nombre}</Link>
                     </td>
-                    <td className="px-4 py-3">{ETIQUETA_SECTOR[c.sector] ?? c.sector}</td>
-                    <td className="px-4 py-3">{ETIQUETA_PLAN[c.plan] ?? c.plan}</td>
+                    <td className="hidden px-4 py-3 md:table-cell">{ETIQUETA_SECTOR[c.sector] ?? c.sector}</td>
+                    <td className="hidden px-4 py-3 sm:table-cell">{ETIQUETA_PLAN[c.plan] ?? c.plan}</td>
                     <td className={`cifra px-4 py-3 text-right font-normal ${colorMin}`}>
                       {entero(c.minutosMes)} / {entero(c.minutos_incluidos)}
                     </td>
                     <td className="cifra px-4 py-3 text-right font-normal">{entero(c.recuperadasMes)}</td>
-                    <td className="cifra whitespace-nowrap px-4 py-3 font-normal">
+                    <td className="cifra hidden whitespace-nowrap px-4 py-3 font-normal lg:table-cell">
                       {c.ultimaLlamada ? `${fechaCorta(c.ultimaLlamada, c.zona_horaria)} · ${hora(c.ultimaLlamada, c.zona_horaria)}` : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">

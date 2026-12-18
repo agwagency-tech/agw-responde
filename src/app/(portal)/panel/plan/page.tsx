@@ -44,12 +44,13 @@ export default async function PlanPage() {
         {historico.length === 0 ? (
           <Vacio texto="Todavía no hay consumo registrado." />
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-tinta-suave">
               <tr>
                 <th className="py-2 font-medium">Mes</th>
                 <th className="py-2 text-right font-medium">Llamadas</th>
-                <th className="py-2 text-right font-medium">Recuperadas</th>
+                <th className="hidden py-2 text-right font-medium sm:table-cell">Recuperadas</th>
                 <th className="py-2 text-right font-medium">Minutos</th>
                 <th className="py-2 text-right font-medium">Exceso</th>
               </tr>
@@ -61,7 +62,7 @@ export default async function PlanPage() {
                   <tr key={h.mes} className="border-t border-borde">
                     <td className="py-2">{a && m ? nombreMes(a, m) : h.mes}</td>
                     <td className="cifra py-2 text-right font-normal">{entero(h.llamadas ?? 0)}</td>
-                    <td className="cifra py-2 text-right font-normal">{entero(h.recuperadas ?? 0)}</td>
+                    <td className="cifra hidden py-2 text-right font-normal sm:table-cell">{entero(h.recuperadas ?? 0)}</td>
                     <td className="cifra py-2 text-right font-normal">
                       {entero(h.minutos_usados ?? 0)} / {entero(h.minutos_incluidos ?? 0)}
                     </td>
@@ -71,6 +72,7 @@ export default async function PlanPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </Tarjeta>
 

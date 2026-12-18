@@ -42,7 +42,7 @@ export default async function LlamadasPage({ searchParams }: PageProps<"/panel/l
 
       {error && <ErrorCarga />}
 
-      <div className="overflow-hidden rounded-card border border-borde bg-superficie">
+      <div className="overflow-x-auto rounded-card border border-borde bg-superficie">
         {llamadas.length === 0 ? (
           <Vacio texto="No hay llamadas con este filtro." />
         ) : (
@@ -51,8 +51,8 @@ export default async function LlamadasPage({ searchParams }: PageProps<"/panel/l
               <tr>
                 <th className="px-4 py-3 font-medium">Fecha</th>
                 <th className="px-4 py-3 font-medium">Resultado</th>
-                <th className="px-4 py-3 font-medium">Resumen</th>
-                <th className="px-4 py-3 font-medium">Teléfono</th>
+                <th className="hidden px-4 py-3 font-medium sm:table-cell">Resumen</th>
+                <th className="hidden px-4 py-3 font-medium lg:table-cell">Teléfono</th>
                 <th className="px-4 py-3 text-right font-medium">Duración</th>
               </tr>
             </thead>
@@ -62,14 +62,14 @@ export default async function LlamadasPage({ searchParams }: PageProps<"/panel/l
                   <td className="cifra whitespace-nowrap px-4 py-3 font-normal">
                     <Link href={`/panel/llamadas/${l.id}`} className="block">
                       {fechaCorta(l.inicio, zona)} · {hora(l.inicio, zona)}
-                      {l.fuera_de_horario && <span className="ml-2 font-sans text-xs text-tinta-suave">fuera de horario</span>}
+                      {l.fuera_de_horario && <span className="font-sans text-xs text-tinta-suave max-sm:block sm:ml-2">fuera de horario</span>}
                     </Link>
                   </td>
                   <td className="px-4 py-3"><EtiquetaResultado resultado={l.resultado} /></td>
-                  <td className="max-w-md truncate px-4 py-3">
+                  <td className="hidden max-w-xs truncate px-4 py-3 sm:table-cell xl:max-w-md">
                     <Link href={`/panel/llamadas/${l.id}`} className="hover:text-marca-700">{l.resumen ?? "—"}</Link>
                   </td>
-                  <td className="cifra whitespace-nowrap px-4 py-3 font-normal">{l.telefono_llamante ?? "—"}</td>
+                  <td className="cifra hidden whitespace-nowrap px-4 py-3 font-normal lg:table-cell">{l.telefono_llamante ?? "—"}</td>
                   <td className="cifra px-4 py-3 text-right font-normal">{duracion(l.duracion_s)}</td>
                 </tr>
               ))}

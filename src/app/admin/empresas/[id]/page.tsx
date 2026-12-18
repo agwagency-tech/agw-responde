@@ -120,13 +120,13 @@ export default async function FichaEmpresaPage({ params }: PageProps<"/admin/emp
         ) : (
           <ul className="divide-y divide-borde">
             {llamadas.llamadas.slice(0, 10).map((l) => (
-              <li key={l.id} className="flex items-center gap-3 py-2 text-sm">
+              <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm sm:flex-nowrap">
                 <span className="cifra w-28 shrink-0 font-normal text-tinta-suave">
                   {fechaCorta(l.inicio, zona)} · {hora(l.inicio, zona)}
                 </span>
                 <EtiquetaResultado resultado={l.resultado} />
-                <span className="truncate">{l.resumen}</span>
-                <span className="cifra ml-auto shrink-0 font-normal text-tinta-suave">{duracion(l.duracion_s)}</span>
+                <span className="cifra ml-auto shrink-0 font-normal text-tinta-suave sm:order-last">{duracion(l.duracion_s)}</span>
+                <span className="w-full truncate sm:w-auto">{l.resumen}</span>
               </li>
             ))}
           </ul>
@@ -144,7 +144,7 @@ export default async function FichaEmpresaPage({ params }: PageProps<"/admin/emp
                   {fechaCorta(e.recibido_en, zona)} · {hora(e.recibido_en, zona)}
                 </span>{" "}
                 <span className="text-rojo-700">{e.error}</span>
-                <span className="cifra ml-2 text-xs font-normal text-tinta-suave">{e.proveedor}/{e.evento_id}</span>
+                <span className="cifra block break-all text-xs font-normal text-tinta-suave sm:ml-2 sm:inline">{e.proveedor}/{e.evento_id}</span>
               </li>
             ))}
           </ul>
