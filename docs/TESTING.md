@@ -12,10 +12,10 @@ Cada punto tiene, o tendrá antes de la primera firma, una prueba que lo demuest
 | Un usuario del portal no puede escribir | `supabase/tests/rls.sql` | Hecha |
 | Los cortes por día y mes usan la zona de la empresa, también en el cambio de hora | `tests/fechas.test.ts` | Hecha |
 | La app no arranca con variables de entorno inválidas, y el error no muestra valores | `tests/env.test.ts` | Hecha |
-| Un webhook con firma inválida se rechaza | `tests/webhook.test.ts` | Pendiente (núcleo de voz) |
-| El mismo evento dos veces crea una sola llamada | `tests/webhook.test.ts` | Pendiente |
+| Un webhook con firma inválida o caducada se rechaza | `tests/webhook.test.ts` | Hecha |
+| El mismo evento dos veces crea una sola llamada | Únicos `(proveedor, evento_id)` y `(proveedor, proveedor_call_id)` + upsert en `services/calls.ts`; prueba real con el primer evento | Parcial: falta test con base de datos |
 | No se confirma una cita sin `uid` de Cal.com; si Cal.com falla, se toma el recado | `tests/booking.test.ts` | Pendiente |
-| La empresa se deduce del agente, nunca de la petición | `tests/webhook.test.ts` y `tests/booking.test.ts` | Pendiente |
+| La empresa se deduce del agente, nunca de la petición | `services/calls.ts` (busca por `voice_agent_id`); `tests/booking.test.ts` | Webhook hecho; booking pendiente |
 | El minuto facturable y el exceso se calculan bien | Test de `consumo_mensual` | Pendiente |
 
 ## El agente de voz

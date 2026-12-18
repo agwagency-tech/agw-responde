@@ -36,11 +36,12 @@ agw-voice/
 │  │  ├─ voice/provider.ts                ★ interfaz VoiceProvider y tipos comunes
 │  │  ├─ voice/elevenlabs.ts              ★ adaptador: firma, parseo, normalización
 │  │  ├─ calcom.ts                        ★ getSlots, createBooking (+ reschedule/cancel después)
-│  │  ├─ calls.ts                         ★ registrar llamada, calcular fuera_de_horario, crear lead
+│  │  ├─ calls.ts                         ★ registrar llamada, calcular fuera_de_horario, crear lead (hecho, V1)
 │  │  └─ notify.ts                        ★ aviso al cliente por email con cada lead o cita
 │  ├─ lib/
 │  │  ├─ supabase/                        ★ cliente de servidor (service role) y cliente de usuario; tipos generados
 │  │  ├─ validation/                      ★ esquemas zod de cada payload de entrada
+│  │  ├─ horario.ts                       ★ ¿fuera de horario? según empresas.horario y su zona
 │  │  ├─ errors.ts                        ★ errores tipados y respuestas seguras al agente
 │  │  └─ auth/                              sesión, roles y empresa del usuario
 │  └─ config/env.ts                       ★ variables de entorno validadas al arrancar
@@ -121,5 +122,5 @@ La marca y el diseño visual, el modelo multiempresa con RLS, la tabla de evento
 ## Pendiente
 
 - Validar ElevenLabs en español e inglés (2 h, con los casos de `tests/agent-cases/`) antes de programar encima.
-- Comprobar el formato exacto del webhook y de las herramientas de ElevenLabs en su documentación actual y fijarlo en `lib/validation/`.
+- Webhook post-call fijado en `lib/validation/elevenlabs.ts` (V1). Falta el de las herramientas de ElevenLabs.
 - Pedir el número fijo español.

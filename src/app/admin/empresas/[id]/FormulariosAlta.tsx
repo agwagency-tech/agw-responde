@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { accionConectarCalcom, accionInvitar, accionProbarCalcom } from "@/app/admin/actions";
+import { accionConectarCalcom, accionInvitar, accionProbarCalcom, accionVincularAgente } from "@/app/admin/actions";
 import { Aviso, BotonEnviar, Campo, claseCampo, type EstadoFormulario } from "@/components/formulario";
 
 export function FormularioInvitar({ empresaId }: { empresaId: string }) {
@@ -53,5 +53,26 @@ export function FormularioCalcom({ empresaId, conectado }: { empresaId: string; 
         {estado && <Aviso tipo={estado.tipo} texto={estado.texto} />}
       </form>
     </div>
+  );
+}
+
+export function FormularioAgente({ empresaId, agenteId }: { empresaId: string; agenteId: string | null }) {
+  const [estado, accion, enviando] = useActionState(accionVincularAgente, null as EstadoFormulario);
+  return (
+    <form action={accion} className="flex flex-col gap-3">
+      <input type="hidden" name="empresaId" value={empresaId} />
+      <p className="text-sm text-tinta-suave">
+        En ElevenLabs, abre el agente y copia su ID (empieza por agent_). Las llamadas de ese agente se guardan en esta empresa.
+      </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <Campo etiqueta="ID del agente de ElevenLabs">
+            <input name="agenteId" defaultValue={agenteId ?? ""} autoComplete="off" placeholder="agent_…" className={claseCampo} />
+          </Campo>
+        </div>
+        <BotonEnviar enviando={enviando} texto="Guardar" textoEnviando="Guardando…" />
+      </div>
+      {estado && <Aviso tipo={estado.tipo} texto={estado.texto} />}
+    </form>
   );
 }

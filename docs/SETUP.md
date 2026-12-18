@@ -15,7 +15,16 @@
 | `SUPABASE_SECRET_KEY` | `sb_secret_…` (la pone alvaro, nunca en el repo) | Sensitive |
 | `APP_URL` | `https://agwresponde.com` | normal |
 
-Las de voz (`ELEVENLABS_*`, `VOICE_TOOLS_SECRET`) y email (`NOTIFY_EMAIL_API_KEY`) se añaden con el núcleo de voz.
+`ELEVENLABS_WEBHOOK_SECRET`: el secreto del webhook post-call de ElevenLabs (ver abajo). Sin ella, `/api/voice/webhook` responde 503. `ELEVENLABS_API_KEY`, `VOICE_TOOLS_SECRET` y `NOTIFY_EMAIL_API_KEY` llegan con las herramientas de Cal.com y los avisos.
+
+### Webhook de ElevenLabs (llamadas al panel)
+
+1. ElevenLabs → ElevenAgents → Ajustes → Webhooks → crear webhook post-call con la URL `https://agwresponde.com/api/voice/webhook` y eventos de transcripción.
+2. Copiar el secreto que muestra y guardarlo en Vercel como `ELEVENLABS_WEBHOOK_SECRET` (Production). Redesplegar.
+3. Activar el webhook para el workspace (o en los ajustes del agente).
+4. En el agente, pestaña Análisis → recogida de datos, crear los campos `nombre`, `telefono`, `motivo`, `quiere_cita`, `fecha_preferida` e `idioma` (tipo texto). Con esos nombres exactos se guardan en el lead.
+5. En `/admin/empresas/<id>`, tarjeta "Agente de voz", pegar el ID del agente (`agent_…`).
+6. Probar una llamada y revisar `/admin`: si no aparece, mirar `eventos_webhook.error` en Supabase.
 
 ### Supabase Auth (Authentication → URL Configuration)
 

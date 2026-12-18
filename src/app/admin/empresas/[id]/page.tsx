@@ -8,7 +8,7 @@ import { ETIQUETA_PLAN, ETIQUETA_SECTOR, duracion, entero, euros, fechaCorta, ho
 import { hayClaveSecreta } from "@/lib/supabase/admin";
 import { estadoCalcom, listarUsuarios } from "@/services/altas";
 import { Aviso } from "@/components/formulario";
-import { FormularioCalcom, FormularioInvitar } from "./FormulariosAlta";
+import { FormularioAgente, FormularioCalcom, FormularioInvitar } from "./FormulariosAlta";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,6 +91,10 @@ export default async function FichaEmpresaPage({ params }: PageProps<"/admin/emp
               )}
             </p>
             <FormularioCalcom empresaId={empresa.id} conectado={Boolean(calcom)} />
+          </Tarjeta>
+
+          <Tarjeta titulo="Agente de voz">
+            <FormularioAgente empresaId={empresa.id} agenteId={empresa.voice_agent_id} />
           </Tarjeta>
         </div>
       )}

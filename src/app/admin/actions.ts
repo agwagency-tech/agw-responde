@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { exigirAdmin } from "@/lib/auth/admin";
 import { Constants } from "@/lib/supabase/database.types";
-import { conectarCalcom, crearEmpresa, invitarUsuario, probarCalcom } from "@/services/altas";
+import { conectarCalcom, crearEmpresa, invitarUsuario, probarCalcom, vincularAgente } from "@/services/altas";
 import type { EstadoFormulario } from "@/components/formulario";
 
 const uuid = z.uuid();
@@ -67,4 +67,22 @@ export async function accionProbarCalcom(_prev: EstadoFormulario, formData: Form
   const r = await probarCalcom(parsed.data);
   revalidatePath(`/admin/empresas/${parsed.data}`);
   return r.ok ? { tipo: "ok", texto: `Conexión correcta: «${r.datos.titulo}».` } : { tipo: "error", texto: r.error };
+}
+
+const esquemaAgente = z.object({
+  empresaId: uuid,
+  // Id del agente de ElevenLabs (agent_…). Vacío = quitar el agente.
+  agenteId: z.string().trim().max(100).regex(/^[A-Za-z0-9_-]*$/),
+});
+
+export async function accionVincularAgente(_prev: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  await exigirAdmin();
+  const parsed = esquemaAgente.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { tipo: "error", texto: "El ID del agente solo lleva letras, números, guiones y guiones bajos." };
+
+  const { empresaId, agenteId } = parsed.data;
+  const r = await vincularAgente(empresaId, agenteId || null);
+  if (!r.ok) return { tipo: "error", texto: r.error };
+  revalidatePath(`/admin/empresas/${empresaId}`);
+  return { tipo: "ok", texto: agenteId ? "Agente asignado." : "Agente quitado." };
 }
