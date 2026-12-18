@@ -28,7 +28,7 @@ Antes de crear una pieza nueva, usa las de `src/components/`:
 
 | Pieza | Para qué |
 | --- | --- |
-| `Estructura` + `NavLateral` | Marco de página con navegación lateral (portal y admin) |
+| `Estructura` + `NavLateral` | Marco de página: barra lateral desde `lg` (1024 px); en móvil e iPad vertical, barra superior con el menú en una fila desplazable |
 | `Tarjeta` | Contenedor con título y acción opcional |
 | `Kpi` | Una métrica con etiqueta, valor y detalle |
 | `BarraUso` | Minutos usados frente a incluidos |
@@ -45,5 +45,8 @@ Si una pieza se repite en dos páginas, va a `src/components/`.
 - Toda pantalla tiene estado vacío y estado de error, no solo el caso con datos.
 - Fechas y horas siempre en la zona horaria de la empresa (`lib/formato.ts`), nunca en la del navegador.
 - Textos en español, de tú, sin jerga técnica: "llamadas recuperadas", no "conversiones".
-- El cliente usa el portal desde el móvil: cada pantalla se comprueba a 375 px de ancho.
+- El cliente usa el portal desde el móvil: cada pantalla se comprueba a 375 px (móvil), 820 px (iPad vertical) y 1180 px (iPad horizontal), sin scroll horizontal de página.
+- Tablas: dentro de `overflow-x-auto`, y las columnas secundarias se ocultan por tamaño (`hidden sm:table-cell`, `lg:table-cell`); el dato completo está en el detalle.
+- Calendario en móvil: agenda por días en vez de la rejilla de 7 columnas.
+- Campos de formulario a 16 px en móvil (`text-base sm:text-sm`): con menos, el iPhone hace zoom al escribir.
 - Contraste mínimo AA. Nada se comunica solo con el color: el resultado de una llamada lleva texto además del color.

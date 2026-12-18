@@ -63,8 +63,8 @@ export default async function CalendarioPage({ searchParams }: PageProps<"/panel
         <EnlaceBoton href={enlace(vista, anterior)}>←</EnlaceBoton>
         <EnlaceBoton href={enlace(vista, hoy)}>Hoy</EnlaceBoton>
         <EnlaceBoton href={enlace(vista, siguiente)}>→</EnlaceBoton>
-        <h2 className="ml-2 text-base font-semibold">{titulo}</h2>
-        <div className="ml-auto flex gap-2">
+        <h2 className="ml-2 text-base font-semibold first-letter:uppercase">{titulo}</h2>
+        <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
           <EnlaceBoton href={enlace("mes", fecha)} activo={vista === "mes"}>Mes</EnlaceBoton>
           <EnlaceBoton href={enlace("semana", fecha)} activo={vista === "semana"}>Semana</EnlaceBoton>
         </div>
@@ -72,7 +72,35 @@ export default async function CalendarioPage({ searchParams }: PageProps<"/panel
 
       {error && <ErrorCarga />}
 
-      <div className="overflow-hidden rounded-card border border-borde bg-superficie">
+      {/* Móvil: agenda por días. Una rejilla de 7 columnas no cabe en 375 px. */}
+      <div className="rounded-card border border-borde bg-superficie sm:hidden">
+        {(() => {
+          const visibles = dias.filter((d) => (vista === "semana" || d.mes === fecha.mes) && (porDia.get(claveDia(d))?.length ?? 0) > 0);
+          if (visibles.length === 0) {
+            return <p className="py-6 text-center text-sm text-tinta-suave">{vista === "mes" ? "Sin citas este mes." : "Sin citas esta semana."}</p>;
+          }
+          return (
+            <ul className="divide-y divide-borde">
+              {visibles.map((d) => {
+                const lista = porDia.get(claveDia(d)) ?? [];
+                return (
+                  <li key={claveDia(d)} className="flex flex-col gap-2 p-3">
+                    <span className={`text-sm font-medium first-letter:uppercase ${mismoDia(d, hoy) ? "text-marca-700" : ""}`}>
+                      {nombreDia(d)}
+                      {mismoDia(d, hoy) && " · hoy"}
+                    </span>
+                    {lista.map((c) => (
+                      <CitaChip key={c.id} cita={c} zona={zona} detallada />
+                    ))}
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        })()}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-card border border-borde bg-superficie sm:block">
         <div className="grid grid-cols-7 border-b border-borde bg-muted text-xs font-medium text-tinta-suave">
           {DIAS.map((d) => (
             <div key={d} className="px-2 py-2">{d}</div>
@@ -137,4 +165,11 @@ function CitaChip({ cita, zona, detallada }: { cita: Cita; zona: string; detalla
 
 function diasEntre(a: DiaLocal, b: DiaLocal) {
   return Math.round((Date.UTC(b.anio, b.mes - 1, b.dia) - Date.UTC(a.anio, a.mes - 1, a.dia)) / 86_400_000);
+}
+
+/** "lunes, 21 de diciembre" a partir del día local (sin zona: el día ya es local). */
+function nombreDia(d: DiaLocal) {
+  return new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(
+    new Date(Date.UTC(d.anio, d.mes - 1, d.dia, 12)),
+  );
 }

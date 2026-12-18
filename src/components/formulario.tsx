@@ -1,7 +1,7 @@
 /** Piezas de formulario con la marca. Sirven en componentes de servidor y de cliente. */
 
 export const claseCampo =
-  "rounded-base border border-borde bg-superficie px-3 py-2 font-normal outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-100";
+  "rounded-base border border-borde bg-superficie px-3 py-2 text-base font-normal sm:text-sm outline-none focus:border-marca-600 focus:ring-2 focus:ring-marca-100";
 
 export function Campo({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
