@@ -23,6 +23,7 @@ empresas ─┬─< usuarios_empresa >── auth.users ──< agw_admins
 | `llamadas` | Una llamada atendida | Única por `(proveedor, proveedor_call_id)`. `recuperada` es columna generada: no se escribe |
 | `leads` | Datos de contacto que dejó quien llamó | `datos` jsonb validado con zod según el sector, nunca datos de salud |
 | `citas` | Reserva confirmada | `cita_externa_id` = `uid` de Cal.com, obligatorio y único. `proveedor_call_id` = conversación de voz que la creó: el agente reserva durante la llamada, antes de que exista la fila en `llamadas`, y el webhook la enlaza después (`llamada_id`, `lead_id`) |
+| `avisos_consumo` | Avisos de minutos enviados | Clave `(empresa_id, mes, umbral)` con umbral 80 o 100: cada aviso sale una vez al mes. Lo lee la empresa y el admin; solo escribe el servidor |
 | `eventos_webhook` | Cada evento recibido del proveedor de voz | Único por `(proveedor, evento_id)`: garantiza la idempotencia. `error` guarda el fallo |
 
 ## Reglas

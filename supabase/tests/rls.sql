@@ -12,6 +12,8 @@ values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-0000000
 insert into public.agw_admins (user_id) values ('22222222-2222-2222-2222-222222222222');
 insert into public.integraciones_calcom (empresa_id, secreto_id, estado)
 values ('00000000-0000-0000-0000-000000000002', gen_random_uuid(), 'ok');
+insert into public.avisos_consumo (empresa_id, mes, umbral, minutos_usados)
+values ('00000000-0000-0000-0000-000000000002', '2026-12-01', 80, 240);
 
 -- Usuario de la inmobiliaria: solo su empresa.
 set local role authenticated;
@@ -27,6 +29,8 @@ begin
     raise exception 'RLS citas: ve citas de otra empresa'; end if;
   if exists (select 1 from public.consumo_mensual where empresa_id <> '00000000-0000-0000-0000-000000000001') then
     raise exception 'RLS consumo_mensual: ve consumo de otra empresa'; end if;
+  if exists (select 1 from public.avisos_consumo where empresa_id <> '00000000-0000-0000-0000-000000000001') then
+    raise exception 'RLS avisos_consumo: ve avisos de otra empresa'; end if;
   if (select count(*) from public.llamadas) = 0 then raise exception 'RLS llamadas: no ve las suyas'; end if;
   if exists (select 1 from public.eventos_webhook) then raise exception 'RLS eventos_webhook: visible sin ser admin'; end if;
   if exists (select 1 from public.integraciones_calcom) then raise exception 'RLS integraciones_calcom: visible sin ser admin'; end if;

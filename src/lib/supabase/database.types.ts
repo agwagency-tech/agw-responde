@@ -32,6 +32,46 @@ export type Database = {
         }
         Relationships: []
       }
+      avisos_consumo: {
+        Row: {
+          empresa_id: string
+          enviado_en: string
+          mes: string
+          minutos_usados: number
+          umbral: number
+        }
+        ComputedFields: never
+        Insert: {
+          empresa_id: string
+          enviado_en?: string
+          mes: string
+          minutos_usados: number
+          umbral: number
+        }
+        Update: {
+          empresa_id?: string
+          enviado_en?: string
+          mes?: string
+          minutos_usados?: number
+          umbral?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avisos_consumo_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "consumo_mensual"
+            referencedColumns: ["empresa_id"]
+          },
+          {
+            foreignKeyName: "avisos_consumo_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       citas: {
         Row: {
           cita_externa_id: string

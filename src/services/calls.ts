@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { serverEnv } from "@/config/env";
 import { textoHueco } from "./agenda";
+import { revisarConsumo } from "./consumo";
 import { avisarCliente } from "./notify";
 import type { LlamadaTerminada } from "./voice/provider";
 
@@ -48,7 +49,7 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
 
   const { data: empresa, error: errEmpresa } = await supabase
     .from("empresas")
-    .select("id, nombre, sector, horario, zona_horaria, transcripcion_activa")
+    .select("id, nombre, sector, horario, zona_horaria, transcripcion_activa, precio_exceso_eur")
     .eq("voice_agent_id", llamada.agenteId)
     .maybeSingle();
   if (errEmpresa) throw new Error("No se pudo buscar la empresa del agente.");
@@ -186,6 +187,13 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
         fueraDeHorario: c.fueraDeHorario,
         enlace: `${serverEnv().APP_URL}/panel/llamadas/${fila.id}`,
       });
+    }
+
+    // 6. Minutos del mes: aviso al 80 % y al 100 % (una vez por mes y umbral).
+    try {
+      await revisarConsumo(empresa, llamada.inicio);
+    } catch (e) {
+      console.error("[consumo] revisión fallida", e instanceof Error ? e.message : "desconocido");
     }
     return "registrada";
   } catch (e) {
