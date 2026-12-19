@@ -42,7 +42,7 @@ Minuto extra: 0,25 €. El setup se cobra siempre; en los pilotos se paga en dos
 
 ## Qué viene después (por orden)
 
-1. Núcleo de voz: webhook de fin de llamada, herramientas `get_slots` y `create_booking` con Cal.com y aviso al cliente por email.
+1. Núcleo de voz: webhook de fin de llamada, herramientas `consultar_huecos` y `reservar_cita` con Cal.com (hecho, V2) y aviso al cliente por email.
 2. Alta de empresas y usuarios desde el panel de AGW.
 3. Informe semanal por empresa.
 4. Cobro con Stripe.

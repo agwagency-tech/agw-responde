@@ -43,6 +43,7 @@ export type Database = {
           inicio: string
           lead_id: string | null
           llamada_id: string | null
+          proveedor_call_id: string | null
           titulo: string | null
         }
         ComputedFields: never
@@ -56,6 +57,7 @@ export type Database = {
           inicio: string
           lead_id?: string | null
           llamada_id?: string | null
+          proveedor_call_id?: string | null
           titulo?: string | null
         }
         Update: {
@@ -68,6 +70,7 @@ export type Database = {
           inicio?: string
           lead_id?: string | null
           llamada_id?: string | null
+          proveedor_call_id?: string | null
           titulo?: string | null
         }
         Relationships: [

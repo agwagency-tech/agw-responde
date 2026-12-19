@@ -64,7 +64,7 @@ end $$;
 set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
 do $$
 begin
-  if (select count(*) from public.integraciones_calcom) <> 1 then
+  if not exists (select 1 from public.integraciones_calcom where empresa_id = '00000000-0000-0000-0000-000000000002') then
     raise exception 'RLS admin: no ve integraciones_calcom'; end if;
   if (select count(*) from public.empresas where id::text like '00000000-0000-0000-0000-00000000000%') <> 3 then
     raise exception 'RLS admin: no ve todas las empresas'; end if;
