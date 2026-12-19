@@ -54,47 +54,89 @@ export function componerAviso(a: Aviso): { asunto: string; html: string; texto: 
     )
     .join("");
 
-  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(asunto)}</title></head>
+  const cuerpo = `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${escapar(intro)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">${filasHtml}</table>`;
+  const html = plantilla(asunto, a.cita ? "Nueva cita" : "Nuevo contacto", cuerpo, "Ver la llamada", a.enlace, a.empresa);
+  return { asunto, html, texto };
+}
+
+function plantilla(asunto: string, titulo: string, cuerpoHtml: string, boton: string, enlace: string, empresa: string): string {
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapar(asunto)}</title></head>
 <body style="margin:0;padding:0;background-color:#f6faf7;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f6faf7;"><tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e2e8e4;border-radius:12px;overflow:hidden;">
 <tr><td align="left" style="background-color:#14532d;padding:24px 32px;"><img src="${LOGO}" width="44" height="44" alt="AGW Responde" style="display:block;border:0;"></td></tr>
 <tr><td style="padding:32px;font-family:'Fira Sans',Arial,Helvetica,sans-serif;color:#0f172a;">
-<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:600;">${escapar(a.cita ? "Nueva cita" : "Nuevo contacto")}</h1>
-<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${escapar(intro)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">${filasHtml}</table>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:600;">${escapar(titulo)}</h1>
+${cuerpoHtml}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background-color:#15803d;">
-<a href="${escapar(a.enlace)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">Ver la llamada</a>
+<a href="${escapar(enlace)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">${escapar(boton)}</a>
 </td></tr></table>
-<p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#64748b;">${escapar(a.empresa)} · Aviso automático de AGW Responde</p>
+<p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#64748b;">${escapar(empresa)} · Aviso automático de AGW Responde</p>
 </td></tr></table></td></tr></table></body></html>`;
-
-  return { asunto, html, texto };
 }
 
-/** Emails de los usuarios de la empresa (owner y staff). */
-async function destinatarios(empresaId: string): Promise<string[]> {
+export type AvisoConsumo = {
+  empresa: string;
+  umbral: 80 | 100;
+  usados: number;
+  incluidos: number;
+  precioExcesoEur: number;
+  enlace: string;
+};
+
+const entero = (n: number) => new Intl.NumberFormat("es-ES").format(n);
+const euros = (n: number) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(n);
+
+/** Aviso de consumo de minutos al 80 % o al 100 % del plan. Función pura. */
+export function componerAvisoConsumo(a: AvisoConsumo): { asunto: string; html: string; texto: string } {
+  const asunto =
+    a.umbral === 100
+      ? `Has usado todos los minutos de tu plan (${entero(a.usados)} de ${entero(a.incluidos)})`
+      : `Llevas el 80 % de los minutos de tu plan (${entero(a.usados)} de ${entero(a.incluidos)})`;
+  const parrafos =
+    a.umbral === 100
+      ? [
+          `Este mes tu recepcionista ha atendido ${entero(a.usados)} minutos de los ${entero(a.incluidos)} incluidos en tu plan.`,
+          `Sigue atendiendo todas las llamadas con normalidad. Cada minuto extra se factura a ${euros(a.precioExcesoEur)} a final de mes.`,
+          "Si te pasa a menudo, un plan mayor te sale más barato. Responde a este correo y lo vemos.",
+        ]
+      : [
+          `Este mes tu recepcionista ha atendido ${entero(a.usados)} minutos de los ${entero(a.incluidos)} incluidos en tu plan.`,
+          `Si los superas, nadie se queda sin atender: cada minuto extra se factura a ${euros(a.precioExcesoEur)}.`,
+        ];
+  const texto = [...parrafos, "", `Ver tu consumo: ${a.enlace}`].join("\n");
+  const cuerpo = parrafos
+    .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${escapar(p)}</p>`)
+    .join("");
+  const titulo = a.umbral === 100 ? "Minutos del plan agotados" : "Llevas el 80 % de tus minutos";
+  return { asunto, html: plantilla(asunto, titulo, cuerpo, "Ver mi consumo", a.enlace, a.empresa), texto };
+}
+
+/** Emails de los usuarios de la empresa (owner y staff) y, si se pide, del personal de AGW. */
+async function destinatarios(empresaId: string, conAdmins = false): Promise<string[]> {
   const supabase = createSupabaseAdminClient();
-  const { data } = await supabase.from("usuarios_empresa").select("user_id").eq("empresa_id", empresaId);
+  const [usuarios, admins] = await Promise.all([
+    supabase.from("usuarios_empresa").select("user_id").eq("empresa_id", empresaId),
+    conAdmins ? supabase.from("agw_admins").select("user_id") : Promise.resolve({ data: [] as { user_id: string }[] }),
+  ]);
+  const ids = [...(usuarios.data ?? []), ...(admins.data ?? [])].map((u) => u.user_id);
   const emails = await Promise.all(
-    (data ?? []).map(async ({ user_id }) => (await supabase.auth.admin.getUserById(user_id)).data.user?.email ?? null),
+    ids.map(async (id) => (await supabase.auth.admin.getUserById(id)).data.user?.email ?? null),
   );
   return [...new Set(emails.filter((e): e is string => Boolean(e)))];
 }
 
-export type ResultadoAviso = "enviado" | "sin_clave" | "sin_destinatarios" | "error";
-
-export async function avisarCliente(empresaId: string, aviso: Aviso): Promise<ResultadoAviso> {
+async function enviar(empresaId: string, mensaje: { asunto: string; html: string; texto: string }, conAdmins: boolean): Promise<ResultadoAviso> {
   const clave = serverEnv().NOTIFY_EMAIL_API_KEY;
   if (!clave) return "sin_clave";
   try {
-    const para = await destinatarios(empresaId);
+    const para = await destinatarios(empresaId, conAdmins);
     if (para.length === 0) return "sin_destinatarios";
-    const { asunto, html, texto } = componerAviso(aviso);
     const r = await fetch(RESEND, {
       method: "POST",
       headers: { Authorization: `Bearer ${clave}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: REMITENTE, to: para, subject: asunto, html, text: texto }),
+      body: JSON.stringify({ from: REMITENTE, to: para, subject: mensaje.asunto, html: mensaje.html, text: mensaje.texto }),
       signal: AbortSignal.timeout(TIEMPO_MAX_MS),
     });
     if (!r.ok) {
@@ -106,4 +148,15 @@ export async function avisarCliente(empresaId: string, aviso: Aviso): Promise<Re
     console.error("[notify] fallo", e instanceof Error ? e.name : "desconocido");
     return "error";
   }
+}
+
+export type ResultadoAviso = "enviado" | "sin_clave" | "sin_destinatarios" | "error";
+
+export async function avisarCliente(empresaId: string, aviso: Aviso): Promise<ResultadoAviso> {
+  return enviar(empresaId, componerAviso(aviso), false);
+}
+
+/** El aviso de consumo va al cliente y en copia al personal de AGW. */
+export async function avisarConsumo(empresaId: string, aviso: AvisoConsumo): Promise<ResultadoAviso> {
+  return enviar(empresaId, componerAvisoConsumo(aviso), true);
 }

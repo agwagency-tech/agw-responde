@@ -19,6 +19,7 @@ Cada punto tiene, o tendrá antes de la primera firma, una prueba que lo demuest
 | Huecos y reservas en la hora de la empresa, también en horario de verano | `tests/agenda.test.ts` | Hecha |
 | El aviso por email no lleva datos de salud en fisio y escapa el HTML | `tests/notify.test.ts` | Hecha |
 | El minuto facturable y el exceso se calculan bien | Test de `consumo_mensual` | Pendiente |
+| Los avisos de minutos saltan al 80 % y al 100 %, en el mes local de la empresa | `tests/consumo.test.ts` | Hecha |
 
 ## El agente de voz
 
