@@ -32,8 +32,16 @@ async function empresaYClave(agenteId: string) {
     .select("id, zona_horaria, calcom_event_type_id")
     .eq("voice_agent_id", agenteId)
     .maybeSingle<EmpresaAgenda>();
-  if (!empresa?.calcom_event_type_id) return { supabase, empresa: null, clave: null };
+  if (!empresa) {
+    console.warn("[voice/tools] ninguna empresa tiene el agente", agenteId.slice(0, 40));
+    return { supabase, empresa: null, clave: null };
+  }
+  if (!empresa.calcom_event_type_id) {
+    console.warn("[voice/tools] la empresa no tiene tipo de evento de Cal.com", empresa.id);
+    return { supabase, empresa: null, clave: null };
+  }
   const { data: clave } = await supabase.rpc("calcom_leer_clave", { p_empresa: empresa.id });
+  if (!clave) console.warn("[voice/tools] la empresa no tiene clave de Cal.com en Vault", empresa.id);
   return { supabase, empresa, clave: clave || null };
 }
 
@@ -127,6 +135,7 @@ export async function huecosParaAgente(pedido: PedirHuecos, ahora = new Date()):
     return SIN_AGENDA;
   }
   const huecos = elegirHuecos(r.inicios, ahora, zona).map((h) => ({ inicio: isoLocal(h, zona), texto: textoHueco(h, zona) }));
+  console.info("[voice/tools/huecos]", r.inicios.length, "huecos en Cal.com,", huecos.length, "ofrecidos");
   if (huecos.length === 0) {
     return {
       ok: true,
