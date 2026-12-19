@@ -17,6 +17,7 @@ Cada punto tiene, o tendrá antes de la primera firma, una prueba que lo demuest
 | No se confirma una cita sin `uid` de Cal.com; si Cal.com falla, se toma el recado | `tests/agenda.test.ts` (reserva sin uid = fallo) + mensaje `SIN_AGENDA` en `services/agenda.ts` | Hecha |
 | La empresa se deduce del agente, nunca de la petición | `services/calls.ts` y `services/agenda.ts` (buscan por `voice_agent_id`) | Hecha en código; falta test con base de datos |
 | Huecos y reservas en la hora de la empresa, también en horario de verano | `tests/agenda.test.ts` | Hecha |
+| El aviso por email no lleva datos de salud en fisio y escapa el HTML | `tests/notify.test.ts` | Hecha |
 | El minuto facturable y el exceso se calculan bien | Test de `consumo_mensual` | Pendiente |
 
 ## El agente de voz

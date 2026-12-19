@@ -38,7 +38,7 @@ agw-voice/
 │  │  ├─ calcom.ts                        ★ cliente de Cal.com: comprobar, buscarHuecos, crearReserva (+ reschedule/cancel después)
 │  │  ├─ agenda.ts                        ★ huecos y reservas para el agente: empresa por agente, textos en español, guarda la cita (V2)
 │  │  ├─ calls.ts                         ★ registrar llamada, calcular fuera_de_horario, crear lead (hecho, V1)
-│  │  └─ notify.ts                        ★ aviso al cliente por email con cada lead o cita
+│  │  └─ notify.ts                        ★ aviso al cliente por email con cada lead o cita (hecho, V3: Resend por fetch)
 │  ├─ lib/
 │  │  ├─ supabase/                        ★ cliente de servidor (service role) y cliente de usuario; tipos generados
 │  │  ├─ validation/                      ★ esquemas zod de cada payload de entrada
@@ -80,7 +80,7 @@ Regla de capas: `app/api` valida la entrada y llama a `services`. `services` usa
 3. Si la persona quiere una cita, el agente llama a `consultar_huecos` (`/api/voice/tools/huecos`). La API identifica la empresa por el id del agente y consulta Cal.com. Devuelve hasta 6 huecos (3 por día) con su texto en español y su `inicio` exacto.
 4. Con el hueco elegido, el agente llama a `reservar_cita` (`/api/voice/tools/reservar`). El agente solo confirma la cita cuando Cal.com devuelve el `uid` de la reserva; la cita se guarda en `citas` con ese uid y el id de la conversación (`proveedor_call_id`). Si Cal.com falla, el agente toma nota y dice que el equipo confirmará.
 5. Al colgar, ElevenLabs envía el evento de fin de llamada al webhook. La API comprueba la firma, guarda el evento en `eventos_webhook` (idempotente por id del proveedor), registra la llamada y enlaza las citas de esa conversación con la llamada y su lead (resultado `cita`).
-6. Si hay lead o cita, se avisa al cliente.
+6. Si hay lead o cita nuevos, se avisa por email a los usuarios de la empresa (Resend). Un reintento del webhook no reenvía el aviso. Si el envío falla, solo queda en el log.
 
 ## Datos (mínimo para el piloto)
 
