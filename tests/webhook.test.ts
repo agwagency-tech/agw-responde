@@ -78,6 +78,20 @@ describe("leerEvento", () => {
     expect(l.transcripcion).toBe("Agente: Fisioterapia Llevant, ¿en qué puedo ayudarle?\nCliente: Quería cita el martes por la tarde.");
   });
 
+  it("lee los campos indexados por id (aitem_…) por su nombre y prefiere el resumen en español", () => {
+    const e = evento();
+    e.data.analysis.data_collection_results = {
+      aitem_1: { name: "nombre", value: "Alejandro Amengual" },
+      aitem_2: { name: "telefono", value: "622141703" },
+      aitem_3: { name: "quiere_cita", value: "True" },
+      aitem_4: { name: "resumen", value: "Pide cita de valoración el lunes a las 19:00." },
+    } as never;
+    const r = leerEvento(e);
+    if (r.tipo !== "llamada") throw new Error("esperaba llamada");
+    expect(r.llamada.datos).toMatchObject({ nombre: "Alejandro Amengual", telefono: "622141703", quiereCita: true });
+    expect(r.llamada.resumen).toBe("Pide cita de valoración el lunes a las 19:00.");
+  });
+
   it("no guarda la transcripción en el payload del evento", () => {
     const r = leerEvento(evento());
     if (r.tipo !== "llamada") throw new Error("esperaba llamada");
