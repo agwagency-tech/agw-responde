@@ -2,6 +2,9 @@ import "server-only";
 import { fueraDeHorario } from "@/lib/horario";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { serverEnv } from "@/config/env";
+import { textoHueco } from "./agenda";
+import { avisarCliente } from "./notify";
 import type { LlamadaTerminada } from "./voice/provider";
 
 /**
@@ -45,7 +48,7 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
 
   const { data: empresa, error: errEmpresa } = await supabase
     .from("empresas")
-    .select("id, horario, zona_horaria, transcripcion_activa")
+    .select("id, nombre, sector, horario, zona_horaria, transcripcion_activa")
     .eq("voice_agent_id", llamada.agenteId)
     .maybeSingle();
   if (errEmpresa) throw new Error("No se pudo buscar la empresa del agente.");
@@ -119,7 +122,8 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
       .update({ llamada_id: fila.id })
       .eq("empresa_id", empresa.id)
       .eq("proveedor_call_id", llamada.callId)
-      .select("id");
+      .select("id, inicio")
+      .order("inicio");
     if (errCitas) throw new Error("No se pudieron enlazar las citas.");
     const hayCita = (citas?.length ?? 0) > 0;
     if (hayCita && c.resultado !== "cita") {
@@ -129,6 +133,7 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
 
     // 4. Lead, una sola vez por llamada.
     let leadId: string | null = null;
+    let leadNuevo = false;
     if (c.crearLead || hayCita) {
       const { data: previos } = await supabase
         .from("leads")
@@ -153,6 +158,7 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
           .single();
         if (errLead) throw new Error("No se pudo guardar el lead.");
         leadId = lead.id;
+        leadNuevo = true;
       }
     }
     if (hayCita && leadId) {
@@ -166,6 +172,21 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
     }
 
     await marcar(null);
+
+    // 5. Aviso al cliente, solo la primera vez que se crea el lead (un reintento no reenvía).
+    if (leadNuevo) {
+      const { nombre, telefono, motivo } = llamada.datos;
+      await avisarCliente(empresa.id, {
+        empresa: empresa.nombre,
+        sector: empresa.sector,
+        nombre,
+        telefono: telefono ?? llamada.telefonoLlamante,
+        motivo,
+        cita: hayCita && citas?.[0] ? textoHueco(new Date(citas[0].inicio), empresa.zona_horaria) : null,
+        fueraDeHorario: c.fueraDeHorario,
+        enlace: `${serverEnv().APP_URL}/panel/llamadas/${fila.id}`,
+      });
+    }
     return "registrada";
   } catch (e) {
     const mensaje = e instanceof Error ? e.message : "Error desconocido.";

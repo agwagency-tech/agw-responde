@@ -17,7 +17,7 @@
 
 `ELEVENLABS_WEBHOOK_SECRET`: el secreto del webhook post-call de ElevenLabs (ver abajo). Sin ella, `/api/voice/webhook` responde 503.
 
-`VOICE_TOOLS_SECRET`: una cadena aleatoria de 32 caracteres o más (por ejemplo, `openssl rand -hex 32`), Sensitive. La misma va en ElevenLabs como Secret (ver "Herramientas de agenda"). Sin ella, `/api/voice/tools/*` responde 503. `NOTIFY_EMAIL_API_KEY` llega con los avisos por email.
+`VOICE_TOOLS_SECRET`: una cadena aleatoria de 32 caracteres o más (por ejemplo, `openssl rand -hex 32`), Sensitive. La misma va en ElevenLabs como Secret (ver "Herramientas de agenda"). Sin ella, `/api/voice/tools/*` responde 503. `NOTIFY_EMAIL_API_KEY`: API key de Resend con permiso de envío (Sending access) para el dominio `agwresponde.com`, Sensitive. Remitente `avisos@agwresponde.com`. Sin ella no se envían avisos y todo lo demás funciona igual. Los avisos van a todos los usuarios de la empresa (owner y staff).
 
 ### Webhook de ElevenLabs (llamadas al panel)
 

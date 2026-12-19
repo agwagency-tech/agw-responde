@@ -19,7 +19,8 @@
 5. **Webhooks:** firma verificada antes de parsear el cuerpo, procesamiento idempotente por `evento_id` y error registrado, nunca devuelto con detalle. En `/api/voice/webhook` la firma es `ElevenLabs-Signature: t=<unix>,v0=<HMAC-SHA256 de "t.cuerpo">` con `ELEVENLABS_WEBHOOK_SECRET`, y se rechaza si tiene más de 30 minutos. El proxy de sesión no pasa por `/api/voice/`.
 6. **Entradas:** todo lo que entra por `src/app/api` se valida con zod antes de llegar a `services`.
 7. **Secretos:** solo en `.env.local` y en Vercel, leídos a través de `src/config/env.ts`. Los errores muestran el nombre de la variable, nunca su valor.
-8. **Errores al usuario:** mensajes genéricos. El detalle va al log del servidor sin datos personales.
+8. **Avisos por email:** van solo a los usuarios de la empresa. En fisio no llevan el motivo de la llamada (puede tener datos de salud); el detalle se ve en el portal tras iniciar sesión. Lo que dicta quien llama se escapa antes de meterlo en el HTML.
+9. **Errores al usuario:** mensajes genéricos. El detalle va al log del servidor sin datos personales.
 
 ## Claves de terceros (Cal.com y las que vengan)
 
