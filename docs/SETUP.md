@@ -15,7 +15,9 @@
 | `SUPABASE_SECRET_KEY` | `sb_secret_…` (la pone alvaro, nunca en el repo) | Sensitive |
 | `APP_URL` | `https://agwresponde.com` | normal |
 
-`ELEVENLABS_WEBHOOK_SECRET`: el secreto del webhook post-call de ElevenLabs (ver abajo). Sin ella, `/api/voice/webhook` responde 503. `ELEVENLABS_API_KEY`, `VOICE_TOOLS_SECRET` y `NOTIFY_EMAIL_API_KEY` llegan con las herramientas de Cal.com y los avisos.
+`ELEVENLABS_WEBHOOK_SECRET`: el secreto del webhook post-call de ElevenLabs (ver abajo). Sin ella, `/api/voice/webhook` responde 503.
+
+`VOICE_TOOLS_SECRET`: una cadena aleatoria de 32 caracteres o más (por ejemplo, `openssl rand -hex 32`), Sensitive. La misma va en ElevenLabs como Secret (ver "Herramientas de agenda"). Sin ella, `/api/voice/tools/*` responde 503. `NOTIFY_EMAIL_API_KEY` llega con los avisos por email.
 
 ### Webhook de ElevenLabs (llamadas al panel)
 
@@ -25,6 +27,27 @@
 4. En el agente, pestaña Análisis → recogida de datos, crear los campos `nombre`, `telefono`, `motivo`, `quiere_cita`, `fecha_preferida`, `idioma` y `resumen` (tipo texto; `resumen`: "Resumen de la llamada en español, en 1 o 2 frases, sin datos de salud"). Con esos nombres exactos se guardan en el lead. El resumen automático de ElevenLabs sale en inglés: el panel usa `resumen` si existe.
 5. En `/admin/empresas/<id>`, tarjeta "Agente de voz", pegar el ID del agente (`agent_…`).
 6. Probar una llamada y revisar `/admin`: si no aparece, mirar `eventos_webhook.error` en Supabase.
+
+### Herramientas de agenda (el agente reserva en Cal.com)
+
+Requisito: la empresa tiene Cal.com conectado en su ficha del admin y el agente vinculado.
+
+1. ElevenLabs → el agente → Herramientas → Añadir herramienta → **Webhook**. Crear dos:
+
+| | `consultar_huecos` | `reservar_cita` |
+| --- | --- | --- |
+| Descripción | Consulta los huecos libres de la agenda. Úsala antes de proponer cualquier hora. | Reserva la cita en el hueco que ha elegido quien llama. Úsala solo después de consultar_huecos y de tener su nombre. |
+| Método y URL | POST `https://agwresponde.com/api/voice/tools/huecos` | POST `https://agwresponde.com/api/voice/tools/reservar` |
+| Cabecera | `x-agw-tools-secret` → tipo **Secret** → crear secreto con el valor de `VOICE_TOOLS_SECRET` | la misma |
+| Cuerpo: `agente_id` | Variable dinámica `system__agent_id` | igual |
+| Cuerpo: `llamada_id` | Variable dinámica `system__conversation_id` | igual |
+| Cuerpo (modelo) | `fecha` (string, opcional): "Día por el que pregunta, en formato AAAA-MM-DD. Vacío si no dice día." | `inicio` (string): "El campo inicio del hueco elegido, copiado sin cambios". `nombre` (string): "Nombre de quien llama". `telefono` (string, opcional): "Teléfono que dicta, solo cifras" |
+| Cuerpo: `telefono_llamante` | — | Variable dinámica `system__caller_id` |
+
+2. Añadir al prompt del agente la sección de citas del documento de validación (usa las dos herramientas y solo confirma si `reservar_cita` responde `ok: true`).
+3. Probar una llamada pidiendo cita: debe aparecer en Cal.com y en el calendario del portal. Si falla, mirar los logs de Vercel (`[voice/tools/…]`).
+
+Por teléfono no se pide email. Si el tipo de evento de Cal.com lo exige, la reserva se reintenta con `sin-email@agwresponde.com` (no recibe correo). Para evitarlo, en Cal.com marca el email como opcional o pon el teléfono como campo de contacto del evento.
 
 ### Supabase Auth (Authentication → URL Configuration)
 

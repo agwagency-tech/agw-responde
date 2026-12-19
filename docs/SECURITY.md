@@ -7,7 +7,7 @@
 | Usuario de un cliente (`owner`, `staff`) | Supabase Auth, email y contraseña. Las cuentas las crea AGW | Leer los datos de su empresa en `/panel`. No escribe nada |
 | Admin de AGW (`agw_admins`) | Supabase Auth | Leer todas las empresas en `/admin` y dar altas (empresa, invitación de usuario, Cal.com) |
 | Proveedor de voz (ElevenLabs) | Firma del webhook (`ELEVENLABS_WEBHOOK_SECRET`) | Enviar eventos de fin de llamada |
-| Herramientas del agente (`get_slots`, `create_booking`) | Secreto compartido (`VOICE_TOOLS_SECRET`) | Consultar huecos y reservar para la empresa de ese agente |
+| Herramientas del agente (`consultar_huecos`, `reservar_cita`) | Cabecera `x-agw-tools-secret` = `VOICE_TOOLS_SECRET` (guardada como Secret en ElevenLabs), comparada en tiempo constante | Consultar huecos y reservar para la empresa de ese agente. El `agente_id` lo pone ElevenLabs con la variable `system__agent_id`, no el modelo |
 | Servidor (secret key) | `SUPABASE_SECRET_KEY` (`sb_secret_…`), solo en el servidor | Escribir llamadas, leads, citas y eventos; altas del admin desde `src/services/altas.ts` tras `exigirAdmin()` |
 
 ## Reglas

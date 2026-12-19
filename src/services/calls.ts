@@ -113,25 +113,56 @@ export async function registrarLlamada(llamada: LlamadaTerminada, payload: Recor
       .single();
     if (errFila) throw new Error("No se encontró la llamada guardada.");
 
-    // 3. Lead, una sola vez por llamada.
-    if (c.crearLead) {
-      const { count } = await supabase
+    // 3. Citas que el agente reservó durante la llamada (llevan el id de la conversación).
+    const { data: citas, error: errCitas } = await supabase
+      .from("citas")
+      .update({ llamada_id: fila.id })
+      .eq("empresa_id", empresa.id)
+      .eq("proveedor_call_id", llamada.callId)
+      .select("id");
+    if (errCitas) throw new Error("No se pudieron enlazar las citas.");
+    const hayCita = (citas?.length ?? 0) > 0;
+    if (hayCita && c.resultado !== "cita") {
+      const { error: errResultado } = await supabase.from("llamadas").update({ resultado: "cita" }).eq("id", fila.id);
+      if (errResultado) throw new Error("No se pudo marcar la llamada como cita.");
+    }
+
+    // 4. Lead, una sola vez por llamada.
+    let leadId: string | null = null;
+    if (c.crearLead || hayCita) {
+      const { data: previos } = await supabase
         .from("leads")
-        .select("id", { count: "exact", head: true })
+        .select("id")
         .eq("empresa_id", empresa.id)
-        .eq("llamada_id", fila.id);
-      if (!count) {
+        .eq("llamada_id", fila.id)
+        .limit(1);
+      leadId = previos?.[0]?.id ?? null;
+      if (!leadId) {
         const { nombre, telefono, motivo, quiereCita, fechaPreferida } = llamada.datos;
-        const { error: errLead } = await supabase.from("leads").insert({
-          empresa_id: empresa.id,
-          llamada_id: fila.id,
-          nombre,
-          telefono: telefono ?? llamada.telefonoLlamante,
-          motivo,
-          datos: { quiere_cita: quiereCita, fecha_preferida: fechaPreferida },
-        });
+        const { data: lead, error: errLead } = await supabase
+          .from("leads")
+          .insert({
+            empresa_id: empresa.id,
+            llamada_id: fila.id,
+            nombre,
+            telefono: telefono ?? llamada.telefonoLlamante,
+            motivo,
+            datos: { quiere_cita: hayCita || quiereCita, fecha_preferida: fechaPreferida },
+          })
+          .select("id")
+          .single();
         if (errLead) throw new Error("No se pudo guardar el lead.");
+        leadId = lead.id;
       }
+    }
+    if (hayCita && leadId) {
+      const { error: errEnlace } = await supabase
+        .from("citas")
+        .update({ lead_id: leadId })
+        .eq("empresa_id", empresa.id)
+        .eq("proveedor_call_id", llamada.callId)
+        .is("lead_id", null);
+      if (errEnlace) throw new Error("No se pudo enlazar la cita con el lead.");
     }
 
     await marcar(null);

@@ -25,8 +25,8 @@ agw-voice/
 │  ├─ app/
 │  │  ├─ api/
 │  │  │  ├─ voice/webhook/route.ts        ★ evento de fin de llamada → registro
-│  │  │  ├─ voice/tools/slots/route.ts    ★ herramienta get_slots
-│  │  │  └─ voice/tools/booking/route.ts  ★ herramienta create_booking
+│  │  │  ├─ voice/tools/huecos/route.ts   ★ herramienta consultar_huecos (hecho, V2)
+│  │  │  └─ voice/tools/reservar/route.ts ★ herramienta reservar_cita (hecho, V2)
 │  │  ├─ login/                             autenticación (Supabase Auth)
 │  │  ├─ (portal)/                          portal del cliente: llamadas, citas, minutos, plan
 │  │  └─ admin/                             panel de AGW: clientes, consumo, errores, margen
@@ -35,7 +35,8 @@ agw-voice/
 │  ├─ services/                           lógica de negocio; no conoce HTTP
 │  │  ├─ voice/provider.ts                ★ interfaz VoiceProvider y tipos comunes
 │  │  ├─ voice/elevenlabs.ts              ★ adaptador: firma, parseo, normalización
-│  │  ├─ calcom.ts                        ★ getSlots, createBooking (+ reschedule/cancel después)
+│  │  ├─ calcom.ts                        ★ cliente de Cal.com: comprobar, buscarHuecos, crearReserva (+ reschedule/cancel después)
+│  │  ├─ agenda.ts                        ★ huecos y reservas para el agente: empresa por agente, textos en español, guarda la cita (V2)
 │  │  ├─ calls.ts                         ★ registrar llamada, calcular fuera_de_horario, crear lead (hecho, V1)
 │  │  └─ notify.ts                        ★ aviso al cliente por email con cada lead o cita
 │  ├─ lib/
@@ -76,9 +77,9 @@ Regla de capas: `app/api` valida la entrada y llama a `services`. `services` usa
 
 1. El cliente desvía a nuestro número español (Twilio/SIP) las llamadas que no atiende o que entran fuera de horario.
 2. El agente de ElevenLabs avisa de que es un asistente virtual y atiende la llamada con el prompt y las FAQ de esa empresa.
-3. Si la persona quiere una cita, el agente llama a `get_slots`. La API identifica la empresa y consulta Cal.com.
-4. Con el hueco elegido, el agente llama a `create_booking`. El agente solo confirma la cita cuando Cal.com devuelve el `uid` de la reserva.
-5. Al colgar, ElevenLabs envía el evento de fin de llamada al webhook. La API comprueba la firma, guarda el evento en `eventos_webhook` (idempotente por id del proveedor) y registra la llamada.
+3. Si la persona quiere una cita, el agente llama a `consultar_huecos` (`/api/voice/tools/huecos`). La API identifica la empresa por el id del agente y consulta Cal.com. Devuelve hasta 6 huecos (3 por día) con su texto en español y su `inicio` exacto.
+4. Con el hueco elegido, el agente llama a `reservar_cita` (`/api/voice/tools/reservar`). El agente solo confirma la cita cuando Cal.com devuelve el `uid` de la reserva; la cita se guarda en `citas` con ese uid y el id de la conversación (`proveedor_call_id`). Si Cal.com falla, el agente toma nota y dice que el equipo confirmará.
+5. Al colgar, ElevenLabs envía el evento de fin de llamada al webhook. La API comprueba la firma, guarda el evento en `eventos_webhook` (idempotente por id del proveedor), registra la llamada y enlaza las citas de esa conversación con la llamada y su lead (resultado `cita`).
 6. Si hay lead o cita, se avisa al cliente.
 
 ## Datos (mínimo para el piloto)
@@ -89,7 +90,7 @@ Regla de capas: `app/api` valida la entrada y llama a `services`. `services` usa
 | `usuarios_empresa` | user_id, empresa_id, rol (`owner`, `staff`, `agw_admin`) |
 | `llamadas` | id, empresa_id, proveedor_call_id (único), inicio, duracion_s, duracion_facturable_s, motivo_desvio (`fuera_horario`, `sin_contestar`, `desconocido`), fuera_de_horario, recuperada, resultado (`lead`, `cita`, `info`, `transferida`, `colgada`), resumen, transcripcion (nullable), idioma |
 | `leads` | id, empresa_id, llamada_id, nombre, telefono, motivo, datos (jsonb validado con zod según el sector) |
-| `citas` | id, empresa_id, llamada_id, cita_externa_id (uid de Cal.com, único), inicio, estado |
+| `citas` | id, empresa_id, llamada_id, lead_id, cita_externa_id (uid de Cal.com, único), proveedor_call_id, inicio, fin, estado |
 | `eventos_webhook` | id, proveedor, evento_id (único), payload, procesado_en, error |
 | `integraciones_calcom` | empresa_id, secreto_id (API key cifrada en Supabase Vault), estado (`ok`, `error`), ultimo_error, comprobado_en. Solo la lee el admin; la key solo la descifra el servidor con `calcom_leer_clave` |
 
@@ -122,5 +123,5 @@ La marca y el diseño visual, el modelo multiempresa con RLS, la tabla de evento
 ## Pendiente
 
 - Validar ElevenLabs en español e inglés (2 h, con los casos de `tests/agent-cases/`) antes de programar encima.
-- Webhook post-call fijado en `lib/validation/elevenlabs.ts` (V1). Falta el de las herramientas de ElevenLabs.
+- Webhook post-call fijado en `lib/validation/elevenlabs.ts` (V1). Herramientas del agente en `lib/validation/herramientas.ts` (V2).
 - Pedir el número fijo español.
